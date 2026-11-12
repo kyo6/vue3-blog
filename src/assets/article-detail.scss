@@ -71,6 +71,15 @@
   }
 }
 
+/**
+ * 字体对照开关：<html data-font="hiragino"> 时把正文黑体换成冬青黑体。
+ * 只换 --art-sans，字号 / 行高 / 栏宽一律不动 —— 差异化只能来自字形本身。
+ * 注意不能把 -apple-system 留在栈首：它的中文会由系统级回退接管，冬青永远轮不到。
+ */
+html[data-font='hiragino'] .article-detail {
+  --art-sans: 'Hiragino Sans GB', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+}
+
 /* ============ 页头：返回、徽章、标题、日期 ============ */
 
 .article-detail .art-back {

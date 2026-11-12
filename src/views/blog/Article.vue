@@ -4,6 +4,7 @@ import { useRoute, useRouter } from 'vue-router'
 import content from '@/config/content.json'
 import MarkdownViewer from '@/components/MarkdownViewer.vue'
 import ArticleToc from '@/components/ArticleToc.vue'
+import FontModeToggle from '@/components/FontModeToggle.vue'
 import { columnSlug } from '@/config/columns.js'
 
 const route = useRoute()
@@ -139,7 +140,10 @@ onMounted(() => loadArticle(route.params.slug))
           <h1 class="art-title text-3xl font-bold mb-3">
             {{ blogPost.title }}
           </h1>
-          <time class="art-meta text-sm">{{ blogPost.date }}</time>
+          <div class="flex items-center justify-between gap-3">
+            <time class="art-meta text-sm">{{ blogPost.date }}</time>
+            <FontModeToggle />
+          </div>
         </header>
 
         <!-- 正文区：TOC 绝对定位到右侧页边距，不参与居中计算 -->

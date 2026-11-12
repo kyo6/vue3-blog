@@ -3,8 +3,10 @@ import { RouterView, useRoute } from 'vue-router'
 import { computed, onMounted, watch } from 'vue'
 import FrameHeader from '@/components/layout/header.vue'
 import { useThemeStore } from '@/stores/theme'
+import { useFontStore } from '@/stores/font'
 
 const themeStore = useThemeStore()
+const fontStore = useFontStore()
 const route = useRoute()
 
 const isWorksRoute = computed(
@@ -22,6 +24,7 @@ watch(
 onMounted(() => {
   themeStore.initFromStorage()
   themeStore.setupListeners()
+  fontStore.initFromStorage()
 })
 </script>
 
