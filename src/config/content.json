@@ -1,5 +1,19 @@
 [
   {
+    "slug": "react-core-concepts-data-flow-and-state",
+    "title": "React 核心概念：单向数据流、状态提升、受控组件与状态管理",
+    "date": "2026-12-09",
+    "column": "技术研究",
+    "tag": [
+      "React",
+      "前端",
+      "状态管理",
+      "代码设计"
+    ],
+    "summary": "把 React 的五个核心概念串成一条线：单向数据流决定了状态只能往上抛、状态提升解决了共享、受控组件让 state 成为表单的唯一数据源、useEffect 的依赖比较逼着你不改引用、最后落到 useState → useReducer → Context → Zustand/Redux 的选型。附函数组件改写、不可变更新的坑与决策清单。",
+    "filename": "React 核心概念：单向数据流、状态提升、受控组件与状态管理.md"
+  },
+  {
     "slug": "css-full-height-layout-guide",
     "title": "Css Flex 全高布局指南",
     "date": "2026-11-18",
