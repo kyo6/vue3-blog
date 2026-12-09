@@ -576,6 +576,23 @@ min-width: auto;
 </main>
 ```
 
+### 真实对照：对话调试壳
+
+外壳是模板 A（`h-screen` + `flex-1 min-h-0`），`main` 里再包一层 `h-full` 的 flex 列，属于模板 B。侧栏、配置、聊天是三个独立滚动点。切「知识」Tab，长列表应在左栏内滚动，整页不滚。
+
+<div class="flx-demo" style="padding: 0; overflow: hidden">
+  <iframe
+    src="/works/chat-layout.html"
+    title="对话调试全高布局"
+    loading="lazy"
+    style="width: 100%; height: 600px; border: 0; display: block"
+  ></iframe>
+</div>
+<p class="flx-demo-note">
+  正文栏较窄时，配置区 <code>min-w-[320px]</code> 会把聊天栏压窄，这是行向 <code>min-width</code> 的真实表现。
+  <a href="/works/chat-layout.html" target="_blank" rel="noopener">全屏打开 →</a>
+</p>
+
 判断流程：
 
 <svg viewBox="0 0 680 420" width="100%" role="img" xmlns="http://www.w3.org/2000/svg" style="max-width:100%;height:auto;margin:1em 0">

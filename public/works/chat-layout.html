@@ -1,0 +1,613 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Chat Layout</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&display=swap"
+      rel="stylesheet"
+    />
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet" />
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              background: '#ffffff',
+              foreground: '#020618',
+              card: '#ffffff',
+              primary: {
+                DEFAULT: '#0f172b',
+                foreground: '#f8fafc',
+              },
+              secondary: {
+                DEFAULT: '#f1f5f9',
+                foreground: '#0f172b',
+              },
+              muted: {
+                DEFAULT: '#f1f5f9',
+                foreground: '#62748e',
+              },
+              accent: {
+                DEFAULT: '#f1f5f9',
+                foreground: '#0f172b',
+              },
+              border: '#e2e8f0',
+              input: '#e2e8f0',
+              ring: '#90a1b9',
+              destructive: '#e7000b',
+            },
+            fontFamily: {
+              sans: ['Inter', 'system-ui', 'sans-serif'],
+            },
+            borderRadius: {
+              md: '8px',
+              xl: '14px',
+            },
+            boxShadow: {
+              xs: '0 1px 2px rgb(0 0 0 / 0.05)',
+            },
+          },
+        },
+      };
+    </script>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        font-family: Inter, system-ui, sans-serif;
+        color: #020618;
+        background: #f8fafc;
+      }
+      .scrollbar-hide::-webkit-scrollbar {
+        display: none;
+      }
+      .scrollbar-hide {
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+      }
+      [data-nav-panel] {
+        display: grid;
+        grid-template-rows: 1fr;
+        transition: grid-template-rows 0.25s ease;
+      }
+      [data-nav-panel].is-collapsed {
+        grid-template-rows: 0fr;
+      }
+      [data-nav-panel] > .nav-panel-inner {
+        overflow: hidden;
+        min-height: 0;
+      }
+      .tab-panel {
+        display: none;
+      }
+      .tab-panel.is-active {
+        display: block;
+      }
+      .toggle-track {
+        width: 36px;
+        height: 20px;
+        border-radius: 999px;
+        background: #e2e8f0;
+        position: relative;
+        transition: background 0.2s ease;
+        flex-shrink: 0;
+      }
+      .toggle-track::after {
+        content: '';
+        position: absolute;
+        top: 2px;
+        left: 2px;
+        width: 16px;
+        height: 16px;
+        border-radius: 999px;
+        background: #fff;
+        box-shadow: 0 1px 2px rgb(0 0 0 / 0.1);
+        transition: transform 0.2s ease;
+      }
+      .toggle-track.is-on {
+        background: #0f172b;
+      }
+      .toggle-track.is-on::after {
+        transform: translateX(16px);
+      }
+    </style>
+  </head>
+  <body class="antialiased text-foreground">
+    <div class="flex flex-col h-screen bg-slate-50">
+      <!-- Header -->
+      <header class="h-[56px] bg-background flex items-center justify-between border-b border-border flex-shrink-0">
+        <div class="flex items-center gap-2 px-4">
+          <div class="size-7 rounded-md bg-primary text-primary-foreground flex items-center justify-center text-xs">
+            <i class="fa-solid fa-cube"></i>
+          </div>
+          <span class="text-sm font-semibold tracking-tight">DeepSeek Chat</span>
+        </div>
+        <div class="flex flex-1 items-center px-2">
+          <nav class="flex items-center gap-1">
+            <a href="#" class="px-3 py-1.5 text-sm rounded-md text-muted-foreground hover:bg-accent hover:text-foreground transition-colors">模型</a>
+            <a href="#" class="px-3 py-1.5 text-sm rounded-md bg-accent text-foreground font-medium">应用</a>
+            <a href="#" class="px-3 py-1.5 text-sm rounded-md text-muted-foreground hover:bg-accent hover:text-foreground transition-colors">MCP</a>
+            <a href="#" class="px-3 py-1.5 text-sm rounded-md text-muted-foreground hover:bg-accent hover:text-foreground transition-colors">文档</a>
+            <a href="#" class="px-3 py-1.5 text-sm rounded-md text-muted-foreground hover:bg-accent hover:text-foreground transition-colors">API参考</a>
+          </nav>
+        </div>
+        <div class="flex items-center gap-2 pr-4">
+          <button
+            type="button"
+            class="size-9 rounded-md text-muted-foreground hover:bg-accent hover:text-foreground transition-colors focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+            aria-label="通知"
+          >
+            <i class="fas fa-bell text-sm"></i>
+          </button>
+          <div class="flex items-center gap-2 pl-1">
+            <img src="https://placehold.co/32x32/0f172b/f8fafc?text=测" alt="用户头像" class="size-8 rounded-full" />
+            <span class="text-sm text-muted-foreground">测试工程师</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- Body -->
+      <div class="flex-1 flex min-h-0">
+        <!-- Sidebar -->
+        <aside class="w-[208px] bg-background flex-shrink-0 flex flex-col border-e border-border">
+          <nav class="flex-1 overflow-y-auto px-2 mt-3 pb-4 space-y-4 scrollbar-hide">
+            <div>
+              <a
+                href="#"
+                class="flex items-center gap-3 px-3 py-2 rounded-md text-sm transition-colors hover:bg-accent hover:text-accent-foreground text-muted-foreground"
+              >
+                <i class="fa-solid fa-border-all w-4 text-center"></i>
+                概览
+              </a>
+            </div>
+
+            <!-- Application -->
+            <div data-nav-group>
+              <button
+                type="button"
+                class="w-full px-3 mb-1 text-xs font-medium text-muted-foreground flex items-center justify-between cursor-pointer hover:text-foreground"
+                data-nav-toggle
+              >
+                <span>Application</span>
+                <i class="fa-solid fa-chevron-down text-[10px] transition-transform duration-200" data-nav-chevron></i>
+              </button>
+              <div data-nav-panel>
+                <div class="nav-panel-inner space-y-0.5">
+                  <a href="#" class="flex items-center gap-3 px-3 py-2 rounded-md text-sm text-muted-foreground hover:bg-accent hover:text-accent-foreground transition-colors">
+                    <i class="fa-regular fa-comments w-4 text-center"></i> 应用管理
+                  </a>
+                  <a href="#" class="flex items-center gap-3 px-3 py-2 rounded-md text-sm text-muted-foreground hover:bg-accent hover:text-accent-foreground transition-colors">
+                    <i class="fa-solid fa-store w-4 text-center"></i> 应用广场
+                  </a>
+                  <a href="#" class="flex items-center gap-3 px-3 py-2 rounded-md text-sm bg-accent text-accent-foreground font-medium">
+                    <i class="fa-solid fa-message w-4 text-center"></i> 对话调试
+                  </a>
+                </div>
+              </div>
+            </div>
+
+            <!-- 资源 -->
+            <div data-nav-group>
+              <button
+                type="button"
+                class="w-full px-3 mb-1 text-xs font-medium text-muted-foreground flex items-center justify-between cursor-pointer hover:text-foreground"
+                data-nav-toggle
+              >
+                <span>资源</span>
+                <i class="fa-solid fa-chevron-down text-[10px] transition-transform duration-200" data-nav-chevron></i>
+              </button>
+              <div data-nav-panel>
+                <div class="nav-panel-inner space-y-0.5">
+                  <a href="#" class="flex items-center gap-3 px-3 py-2 rounded-md text-sm text-muted-foreground hover:bg-accent hover:text-accent-foreground transition-colors">
+                    <i class="fa-solid fa-book w-4 text-center"></i> 知识库
+                  </a>
+                  <a href="#" class="flex items-center gap-3 px-3 py-2 rounded-md text-sm text-muted-foreground hover:bg-accent hover:text-accent-foreground transition-colors">
+                    <i class="fa-solid fa-wand-magic-sparkles w-4 text-center"></i> 技能
+                  </a>
+                  <a href="#" class="flex items-center gap-3 px-3 py-2 rounded-md text-sm text-muted-foreground hover:bg-accent hover:text-accent-foreground transition-colors">
+                    <i class="fa-solid fa-plug w-4 text-center"></i> MCP
+                  </a>
+                  <a href="#" class="flex items-center gap-3 px-3 py-2 rounded-md text-sm text-muted-foreground hover:bg-accent hover:text-accent-foreground transition-colors">
+                    <i class="fa-solid fa-key w-4 text-center"></i> API Key
+                  </a>
+                </div>
+              </div>
+            </div>
+
+            <!-- 运维 -->
+            <div data-nav-group>
+              <button
+                type="button"
+                class="w-full px-3 mb-1 text-xs font-medium text-muted-foreground flex items-center justify-between cursor-pointer hover:text-foreground"
+                data-nav-toggle
+              >
+                <span>运维</span>
+                <i class="fa-solid fa-chevron-down text-[10px] transition-transform duration-200" data-nav-chevron></i>
+              </button>
+              <div data-nav-panel>
+                <div class="nav-panel-inner space-y-0.5">
+                  <a href="#" class="flex items-center gap-3 px-3 py-2 rounded-md text-sm text-muted-foreground hover:bg-accent hover:text-accent-foreground transition-colors">
+                    <i class="fa-solid fa-chart-line w-4 text-center"></i> 用量
+                  </a>
+                  <a href="#" class="flex items-center gap-3 px-3 py-2 rounded-md text-sm text-muted-foreground hover:bg-accent hover:text-accent-foreground transition-colors">
+                    <i class="fa-solid fa-clipboard-list w-4 text-center"></i> 审计日志
+                  </a>
+                </div>
+              </div>
+            </div>
+          </nav>
+        </aside>
+
+        <!-- Main -->
+        <main class="flex-1 min-w-0 overflow-hidden bg-slate-50">
+          <div class="flex flex-col h-full">
+            <!-- Toolbar -->
+            <div class="flex items-center justify-between py-3 px-5 border-b border-border bg-background flex-shrink-0">
+              <div class="flex flex-col gap-0.5 min-w-0">
+                <h1 class="text-sm font-semibold tracking-tight">智能体应用 - 演示</h1>
+                <p class="text-xs text-muted-foreground">API 配置 · 指令 · 知识 · 技能 · 记忆</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <button
+                  type="button"
+                  class="inline-flex items-center justify-center h-9 px-4 rounded-md border border-border bg-background text-sm font-medium shadow-xs hover:bg-accent hover:text-accent-foreground transition-colors focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                >
+                  版本管理
+                </button>
+                <button
+                  type="button"
+                  class="inline-flex items-center justify-center h-9 px-4 rounded-md bg-primary text-primary-foreground text-sm font-medium shadow-xs hover:bg-primary/90 transition-colors focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                >
+                  发布
+                </button>
+              </div>
+            </div>
+
+            <!-- Dual panes -->
+            <div class="flex-1 min-h-0 flex gap-4 p-4">
+              <!-- Config panel -->
+              <section class="w-[42%] min-w-[320px] flex flex-col rounded-xl border border-border bg-card shadow-sm overflow-hidden">
+                <div class="flex items-center gap-1 px-3 pt-3 border-b border-border flex-shrink-0 overflow-x-auto">
+                  <button type="button" data-tab="api" class="tab-trigger px-3 py-2 text-sm text-muted-foreground border-b-2 border-transparent hover:text-foreground transition-colors whitespace-nowrap">
+                    API 配置
+                  </button>
+                  <button type="button" data-tab="prompt" class="tab-trigger is-active px-3 py-2 text-sm font-medium text-foreground border-b-2 border-primary whitespace-nowrap">
+                    指令
+                  </button>
+                  <button type="button" data-tab="knowledge" class="tab-trigger px-3 py-2 text-sm text-muted-foreground border-b-2 border-transparent hover:text-foreground transition-colors whitespace-nowrap">
+                    知识
+                  </button>
+                  <button type="button" data-tab="skills" class="tab-trigger px-3 py-2 text-sm text-muted-foreground border-b-2 border-transparent hover:text-foreground transition-colors whitespace-nowrap">
+                    技能
+                  </button>
+                  <button type="button" data-tab="memory" class="tab-trigger px-3 py-2 text-sm text-muted-foreground border-b-2 border-transparent hover:text-foreground transition-colors whitespace-nowrap">
+                    记忆
+                  </button>
+                </div>
+
+                <div class="flex-1 min-h-0 overflow-y-auto p-4">
+                  <!-- API -->
+                  <div class="tab-panel space-y-4" data-tab-panel="api">
+                    <div class="space-y-1.5">
+                      <label class="text-sm font-medium">模型</label>
+                      <select class="flex h-9 w-full rounded-md border border-input bg-background px-3 text-sm shadow-xs focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50">
+                        <option selected>DeepSeek-V3</option>
+                        <option>DeepSeek-R1</option>
+                        <option>DeepSeek-V3-0324</option>
+                      </select>
+                    </div>
+                    <div class="grid grid-cols-2 gap-4">
+                      <div class="space-y-1.5">
+                        <label class="text-sm font-medium">Temperature</label>
+                        <input type="number" value="0.7" step="0.1" min="0" max="2" class="flex h-9 w-full rounded-md border border-input bg-background px-3 text-sm shadow-xs focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50" />
+                      </div>
+                      <div class="space-y-1.5">
+                        <label class="text-sm font-medium">Max Tokens</label>
+                        <input type="number" value="4096" class="flex h-9 w-full rounded-md border border-input bg-background px-3 text-sm shadow-xs focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50" />
+                      </div>
+                    </div>
+                    <div class="space-y-1.5">
+                      <label class="text-sm font-medium">Base URL</label>
+                      <input type="text" value="https://api.deepseek.com/v1" class="flex h-9 w-full rounded-md border border-input bg-background px-3 text-sm shadow-xs focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50" />
+                      <p class="text-xs text-muted-foreground">兼容 OpenAI Chat Completions 协议</p>
+                    </div>
+                  </div>
+
+                  <!-- Prompt -->
+                  <div class="tab-panel is-active space-y-3" data-tab-panel="prompt">
+                    <div class="space-y-1.5">
+                      <label class="text-sm font-medium">系统提示词</label>
+                      <textarea
+                        rows="12"
+                        class="flex w-full rounded-md border border-input bg-background px-3 py-2 text-sm shadow-xs resize-none focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                      >你是「深石科技」的产品顾问助手，语气专业、简洁、友好。
+
+职责：
+1. 解答产品功能、定价与接入方式问题
+2. 优先引用已配置的知识库内容，不确定时明确说明
+3. 需要操作步骤时用有序列表给出
+
+约束：
+- 不编造未上线的能力
+- 不输出用户隐私与密钥
+- 回答控制在 200 字以内，除非用户要求展开</textarea>
+                    </div>
+                    <p class="text-xs text-muted-foreground">提示词会在每次对话开始时注入，修改后可立即在右侧预览。</p>
+                  </div>
+
+                  <!-- Knowledge -->
+                  <div class="tab-panel space-y-3" data-tab-panel="knowledge">
+                    <div class="rounded-md border border-border p-3 space-y-1.5 hover:bg-accent/40 transition-colors">
+                      <div class="flex items-center justify-between gap-2">
+                        <p class="text-sm font-medium truncate">产品手册_v2.4.pdf</p>
+                        <span class="inline-flex items-center rounded-md bg-secondary px-2 py-0.5 text-xs font-medium text-secondary-foreground">已索引</span>
+                      </div>
+                      <p class="text-xs text-muted-foreground">128 个切片 · 更新于 2 天前</p>
+                    </div>
+                    <div class="rounded-md border border-border p-3 space-y-1.5 hover:bg-accent/40 transition-colors">
+                      <div class="flex items-center justify-between gap-2">
+                        <p class="text-sm font-medium truncate">定价与套餐说明.md</p>
+                        <span class="inline-flex items-center rounded-md bg-secondary px-2 py-0.5 text-xs font-medium text-secondary-foreground">已索引</span>
+                      </div>
+                      <p class="text-xs text-muted-foreground">36 个切片 · 更新于 5 天前</p>
+                    </div>
+                    <div class="rounded-md border border-border p-3 space-y-1.5 hover:bg-accent/40 transition-colors">
+                      <div class="flex items-center justify-between gap-2">
+                        <p class="text-sm font-medium truncate">常见接入 FAQ.docx</p>
+                        <span class="inline-flex items-center rounded-md border border-border px-2 py-0.5 text-xs font-medium text-muted-foreground">处理中</span>
+                      </div>
+                      <p class="text-xs text-muted-foreground">预计剩余 1 分钟</p>
+                    </div>
+                    <div class="rounded-md border border-border p-3 space-y-1.5 hover:bg-accent/40 transition-colors">
+                      <div class="flex items-center justify-between gap-2">
+                        <p class="text-sm font-medium truncate">API 鉴权与限流规范.pdf</p>
+                        <span class="inline-flex items-center rounded-md bg-secondary px-2 py-0.5 text-xs font-medium text-secondary-foreground">已索引</span>
+                      </div>
+                      <p class="text-xs text-muted-foreground">64 个切片 · 更新于 1 周前</p>
+                    </div>
+                    <div class="rounded-md border border-border p-3 space-y-1.5 hover:bg-accent/40 transition-colors">
+                      <div class="flex items-center justify-between gap-2">
+                        <p class="text-sm font-medium truncate">智能体发布检查清单.md</p>
+                        <span class="inline-flex items-center rounded-md bg-secondary px-2 py-0.5 text-xs font-medium text-secondary-foreground">已索引</span>
+                      </div>
+                      <p class="text-xs text-muted-foreground">18 个切片 · 更新于 3 天前</p>
+                    </div>
+                    <div class="rounded-md border border-border p-3 space-y-1.5 hover:bg-accent/40 transition-colors">
+                      <div class="flex items-center justify-between gap-2">
+                        <p class="text-sm font-medium truncate">MCP 工具对接指南.pdf</p>
+                        <span class="inline-flex items-center rounded-md bg-secondary px-2 py-0.5 text-xs font-medium text-secondary-foreground">已索引</span>
+                      </div>
+                      <p class="text-xs text-muted-foreground">92 个切片 · 更新于 6 天前</p>
+                    </div>
+                    <div class="rounded-md border border-border p-3 space-y-1.5 hover:bg-accent/40 transition-colors">
+                      <div class="flex items-center justify-between gap-2">
+                        <p class="text-sm font-medium truncate">客户成功案例合集_2025.xlsx</p>
+                        <span class="inline-flex items-center rounded-md bg-secondary px-2 py-0.5 text-xs font-medium text-secondary-foreground">已索引</span>
+                      </div>
+                      <p class="text-xs text-muted-foreground">47 个切片 · 更新于 8 天前</p>
+                    </div>
+                    <div class="rounded-md border border-border p-3 space-y-1.5 hover:bg-accent/40 transition-colors">
+                      <div class="flex items-center justify-between gap-2">
+                        <p class="text-sm font-medium truncate">私有化部署运维手册.pdf</p>
+                        <span class="inline-flex items-center rounded-md border border-border px-2 py-0.5 text-xs font-medium text-muted-foreground">处理中</span>
+                      </div>
+                      <p class="text-xs text-muted-foreground">预计剩余 3 分钟</p>
+                    </div>
+                    <div class="rounded-md border border-border p-3 space-y-1.5 hover:bg-accent/40 transition-colors">
+                      <div class="flex items-center justify-between gap-2">
+                        <p class="text-sm font-medium truncate">提示词最佳实践.md</p>
+                        <span class="inline-flex items-center rounded-md bg-secondary px-2 py-0.5 text-xs font-medium text-secondary-foreground">已索引</span>
+                      </div>
+                      <p class="text-xs text-muted-foreground">25 个切片 · 更新于 4 天前</p>
+                    </div>
+                    <div class="rounded-md border border-border p-3 space-y-1.5 hover:bg-accent/40 transition-colors">
+                      <div class="flex items-center justify-between gap-2">
+                        <p class="text-sm font-medium truncate">安全合规白皮书.pdf</p>
+                        <span class="inline-flex items-center rounded-md bg-secondary px-2 py-0.5 text-xs font-medium text-secondary-foreground">已索引</span>
+                      </div>
+                      <p class="text-xs text-muted-foreground">156 个切片 · 更新于 2 周前</p>
+                    </div>
+                    <div class="rounded-md border border-border p-3 space-y-1.5 hover:bg-accent/40 transition-colors">
+                      <div class="flex items-center justify-between gap-2">
+                        <p class="text-sm font-medium truncate">多语言回复术语表.csv</p>
+                        <span class="inline-flex items-center rounded-md bg-secondary px-2 py-0.5 text-xs font-medium text-secondary-foreground">已索引</span>
+                      </div>
+                      <p class="text-xs text-muted-foreground">12 个切片 · 更新于 昨天</p>
+                    </div>
+                    <div class="rounded-md border border-border p-3 space-y-1.5 hover:bg-accent/40 transition-colors">
+                      <div class="flex items-center justify-between gap-2">
+                        <p class="text-sm font-medium truncate">知识库切片质量复盘.docx</p>
+                        <span class="inline-flex items-center rounded-md border border-destructive/30 px-2 py-0.5 text-xs font-medium text-destructive">失败</span>
+                      </div>
+                      <p class="text-xs text-muted-foreground">解析超时 · 可重试上传</p>
+                    </div>
+                  </div>
+
+                  <!-- Skills -->
+                  <div class="tab-panel space-y-2" data-tab-panel="skills">
+                    <button type="button" class="skill-toggle w-full flex items-center justify-between gap-3 rounded-md border border-border px-3 py-3 text-left hover:bg-accent/40 transition-colors" data-on="true">
+                      <div class="min-w-0">
+                        <p class="text-sm font-medium">联网搜索</p>
+                        <p class="text-xs text-muted-foreground">允许检索公开网页补充实时信息</p>
+                      </div>
+                      <span class="toggle-track is-on" aria-hidden="true"></span>
+                    </button>
+                    <button type="button" class="skill-toggle w-full flex items-center justify-between gap-3 rounded-md border border-border px-3 py-3 text-left hover:bg-accent/40 transition-colors" data-on="false">
+                      <div class="min-w-0">
+                        <p class="text-sm font-medium">代码解释器</p>
+                        <p class="text-xs text-muted-foreground">在沙箱中执行 Python 片段</p>
+                      </div>
+                      <span class="toggle-track" aria-hidden="true"></span>
+                    </button>
+                    <button type="button" class="skill-toggle w-full flex items-center justify-between gap-3 rounded-md border border-border px-3 py-3 text-left hover:bg-accent/40 transition-colors" data-on="true">
+                      <div class="min-w-0">
+                        <p class="text-sm font-medium">文件解析</p>
+                        <p class="text-xs text-muted-foreground">解析 PDF / Word / 表格附件</p>
+                      </div>
+                      <span class="toggle-track is-on" aria-hidden="true"></span>
+                    </button>
+                  </div>
+
+                  <!-- Memory -->
+                  <div class="tab-panel space-y-4" data-tab-panel="memory">
+                    <button type="button" class="skill-toggle w-full flex items-center justify-between gap-3 rounded-md border border-border px-3 py-3 text-left hover:bg-accent/40 transition-colors" data-on="true">
+                      <div class="min-w-0">
+                        <p class="text-sm font-medium">短期记忆</p>
+                        <p class="text-xs text-muted-foreground">保留当前会话最近 20 轮上下文</p>
+                      </div>
+                      <span class="toggle-track is-on" aria-hidden="true"></span>
+                    </button>
+                    <button type="button" class="skill-toggle w-full flex items-center justify-between gap-3 rounded-md border border-border px-3 py-3 text-left hover:bg-accent/40 transition-colors" data-on="false">
+                      <div class="min-w-0">
+                        <p class="text-sm font-medium">长期记忆</p>
+                        <p class="text-xs text-muted-foreground">跨会话记住用户偏好与关键事实</p>
+                      </div>
+                      <span class="toggle-track" aria-hidden="true"></span>
+                    </button>
+                    <p class="text-xs text-muted-foreground leading-relaxed">
+                      长期记忆开启后，用户可在「设置 → 隐私」中随时清除已存储内容。演示环境默认关闭。
+                    </p>
+                  </div>
+                </div>
+              </section>
+
+              <!-- Chat preview -->
+              <section class="flex-1 min-w-0 flex flex-col rounded-xl border border-border bg-card shadow-sm overflow-hidden">
+                <div class="flex items-center justify-between gap-3 px-4 py-3 border-b border-border flex-shrink-0">
+                  <div class="min-w-0">
+                    <h2 class="text-sm font-semibold truncate">产品咨询演示</h2>
+                    <p class="text-xs text-muted-foreground">预览当前指令与知识库效果</p>
+                  </div>
+                  <span class="inline-flex items-center rounded-md bg-secondary px-2 py-0.5 text-xs font-medium text-secondary-foreground whitespace-nowrap">
+                    DeepSeek-V3
+                  </span>
+                </div>
+
+                <div class="flex-1 min-h-0 overflow-y-auto px-4 py-4 space-y-4">
+                  <div class="flex justify-end">
+                    <div class="max-w-[80%] rounded-xl bg-primary text-primary-foreground px-3.5 py-2.5 text-sm leading-relaxed">
+                      你们的智能体支持挂载私有知识库吗？大概怎么计费？
+                    </div>
+                  </div>
+
+                  <div class="flex justify-start gap-2">
+                    <div class="size-7 rounded-full bg-secondary flex items-center justify-center text-[10px] font-semibold text-secondary-foreground flex-shrink-0 mt-0.5">
+                      AI
+                    </div>
+                    <div class="max-w-[80%] rounded-xl bg-muted px-3.5 py-2.5 text-sm leading-relaxed text-foreground">
+                      支持。你可以在「知识」页上传 PDF / Markdown，索引完成后对话会自动检索相关切片。
+                      <ul class="mt-2 space-y-1 list-disc pl-4 text-muted-foreground">
+                        <li>标准版：每个应用最多 5 个知识库</li>
+                        <li>专业版：按向量存储容量计费</li>
+                        <li>企业版：支持私有化部署与审计</li>
+                      </ul>
+                    </div>
+                  </div>
+
+                  <div class="flex justify-end">
+                    <div class="max-w-[80%] rounded-xl bg-primary text-primary-foreground px-3.5 py-2.5 text-sm leading-relaxed">
+                      接入 API 大概需要哪些步骤？
+                    </div>
+                  </div>
+
+                  <div class="flex justify-start gap-2">
+                    <div class="size-7 rounded-full bg-secondary flex items-center justify-center text-[10px] font-semibold text-secondary-foreground flex-shrink-0 mt-0.5">
+                      AI
+                    </div>
+                    <div class="max-w-[80%] rounded-xl bg-muted px-3.5 py-2.5 text-sm leading-relaxed text-foreground">
+                      按下面顺序即可：
+                      <ol class="mt-2 space-y-1 list-decimal pl-4 text-muted-foreground">
+                        <li>在控制台创建应用并复制 API Key</li>
+                        <li>配置 Base URL 为官方兼容端点</li>
+                        <li>用 Chat Completions 发送 messages</li>
+                        <li>发布前用右侧预览验证指令效果</li>
+                      </ol>
+                    </div>
+                  </div>
+
+                  <div class="flex justify-end">
+                    <div class="max-w-[80%] rounded-xl bg-primary text-primary-foreground px-3.5 py-2.5 text-sm leading-relaxed">
+                      好的，帮我总结一下当前演示应用的能力边界。
+                    </div>
+                  </div>
+
+                  <div class="flex justify-start gap-2">
+                    <div class="size-7 rounded-full bg-secondary flex items-center justify-center text-[10px] font-semibold text-secondary-foreground flex-shrink-0 mt-0.5">
+                      AI
+                    </div>
+                    <div class="max-w-[80%] rounded-xl bg-muted px-3.5 py-2.5 text-sm leading-relaxed text-foreground">
+                      当前演示应用可回答产品功能、定价与接入流程；已开启联网搜索与文件解析，未开启代码解释器与长期记忆。不确定的内容会明确说明，不会编造未上线能力。
+                    </div>
+                  </div>
+                </div>
+
+                <div class="flex-shrink-0 border-t border-border p-3">
+                  <div class="flex items-center gap-2">
+                    <input
+                      type="text"
+                      placeholder="输入消息以预览对话效果…"
+                      class="flex h-9 flex-1 rounded-md border border-input bg-background px-3 text-sm shadow-xs placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                    />
+                    <button
+                      type="button"
+                      class="inline-flex items-center justify-center h-9 px-4 rounded-md bg-primary text-primary-foreground text-sm font-medium shadow-xs hover:bg-primary/90 transition-colors focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                    >
+                      发送
+                    </button>
+                  </div>
+                </div>
+              </section>
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+
+    <script>
+      // Sidebar collapse
+      document.querySelectorAll('[data-nav-toggle]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const group = btn.closest('[data-nav-group]');
+          const panel = group.querySelector('[data-nav-panel]');
+          const chevron = group.querySelector('[data-nav-chevron]');
+          panel.classList.toggle('is-collapsed');
+          chevron.classList.toggle('-rotate-90');
+        });
+      });
+
+      // Config tabs
+      const tabTriggers = document.querySelectorAll('.tab-trigger');
+      const tabPanels = document.querySelectorAll('[data-tab-panel]');
+      tabTriggers.forEach((trigger) => {
+        trigger.addEventListener('click', () => {
+          const id = trigger.getAttribute('data-tab');
+          tabTriggers.forEach((t) => {
+            t.classList.remove('is-active', 'font-medium', 'text-foreground', 'border-primary');
+            t.classList.add('text-muted-foreground', 'border-transparent');
+          });
+          trigger.classList.add('is-active', 'font-medium', 'text-foreground', 'border-primary');
+          trigger.classList.remove('text-muted-foreground', 'border-transparent');
+          tabPanels.forEach((panel) => {
+            panel.classList.toggle('is-active', panel.getAttribute('data-tab-panel') === id);
+          });
+        });
+      });
+
+      // Skill / memory toggles (visual only)
+      document.querySelectorAll('.skill-toggle').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const on = btn.getAttribute('data-on') === 'true';
+          const next = !on;
+          btn.setAttribute('data-on', String(next));
+          btn.querySelector('.toggle-track').classList.toggle('is-on', next);
+        });
+      });
+    </script>
+  </body>
+</html>
