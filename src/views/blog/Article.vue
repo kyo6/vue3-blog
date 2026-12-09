@@ -155,7 +155,7 @@ onMounted(() => loadArticle(route.params.slug))
           <ArticleToc
             v-if="showToc"
             :headings="headings"
-            class="hidden xl:block absolute top-0 bottom-0 left-full ml-10 w-[220px] pointer-events-none"
+            class="hidden xl:block absolute top-0 bottom-0 left-full ml-10 pointer-events-none"
           />
         </div>
 

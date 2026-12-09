@@ -362,13 +362,31 @@ html[data-font='hiragino'] .article-detail {
 
 /* ============ 右侧大纲 ============ */
 
+.article-detail .art-toc-aside {
+  width: 240px;
+  flex-shrink: 0;
+}
+
 .article-detail .art-toc {
+  position: sticky;
+  top: 5rem;
+  z-index: 5;
+  max-height: calc(100vh - 5rem);
+  overflow-y: auto;
   border-color: var(--art-border);
   background: var(--art-toc-bg);
 }
 
 .article-detail .art-toc-title {
   color: var(--art-muted);
+}
+
+.article-detail .art-toc-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 12px;
+  line-height: 1.5;
 }
 
 .article-detail .art-toc-active {

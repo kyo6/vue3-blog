@@ -28,12 +28,10 @@ function scrollTo(id) {
 </script>
 
 <template>
-  <aside aria-label="本页大纲">
-    <nav
-      class="art-toc sticky top-20 max-h-[calc(100vh-5rem)] overflow-y-auto rounded-lg border p-4 pointer-events-auto"
-    >
+  <aside class="art-toc-aside pointer-events-auto" aria-label="本页大纲">
+    <nav class="art-toc rounded-lg border p-4">
       <p class="art-toc-title text-xs font-semibold uppercase tracking-wider mb-3">本页大纲</p>
-      <ul class="space-y-1.5 text-sm">
+      <ul class="art-toc-list space-y-1.5">
         <li v-for="heading in headings" :key="heading.id" :class="indentClass(heading.level)">
           <a
             :href="`#${heading.id}`"
