@@ -15,7 +15,7 @@
   --art-h2: #0b1120;
   --art-h3: #4338ca;
   --art-h4: #3730a3;
-  --art-strong: #b45309;
+  --art-strong: #303030;
   --art-em: #4f46e5;
   --art-link: #1d4ed8;
   --art-link-line: #93c5fd;
@@ -44,10 +44,10 @@
   .dark & {
     --art-fg: #e2e8f0;
     --art-heading: #f8fafc;
-    --art-h2: #f8fafc;
+    --art-h2: #f8fafcc2;
     --art-h3: #c7d2fe;
     --art-h4: #dbeafe;
-    --art-strong: #fde68a;
+    --art-strong: #eee;
     --art-em: #a5b4fc;
     --art-link: #93c5fd;
     --art-link-line: #3b82f6;
@@ -132,7 +132,7 @@ html[data-font='hiragino'] .article-detail {
 
   /* 标题：h2 用衬线 + 整条底边线（preview 的做法，替换原来的 40px 短线） */
   h2 {
-    font-family: var(--art-serif);
+    font-family: var(--art-sans);
     font-size: 26px;
     font-weight: 600;
     line-height: 1.42;
