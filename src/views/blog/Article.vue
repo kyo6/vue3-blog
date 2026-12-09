@@ -1,7 +1,7 @@
 <script setup>
 import { ref, computed, watch, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import content from '@/config/content.json'
+import contentConfig from '@/config/content.json'
 import MarkdownViewer from '@/components/MarkdownViewer.vue'
 import ArticleToc from '@/components/ArticleToc.vue'
 import FontModeToggle from '@/components/FontModeToggle.vue'
@@ -28,11 +28,11 @@ const columnLink = computed(() => {
 const docModules = import.meta.glob('../../blogs/*.md', { query: '?raw', import: 'default' })
 
 // 上一篇 / 下一篇
-const currentIndex = computed(() => content.findIndex((p) => p.slug === route.params.slug))
-const prevPost = computed(() => (currentIndex.value > 0 ? content[currentIndex.value - 1] : null))
+const currentIndex = computed(() => contentConfig.findIndex((p) => p.slug === route.params.slug))
+const prevPost = computed(() => (currentIndex.value > 0 ? contentConfig[currentIndex.value - 1] : null))
 const nextPost = computed(() =>
-  currentIndex.value >= 0 && currentIndex.value < content.length - 1
-    ? content[currentIndex.value + 1]
+  currentIndex.value >= 0 && currentIndex.value < contentConfig.length - 1
+    ? contentConfig[currentIndex.value + 1]
     : null
 )
 
@@ -47,7 +47,7 @@ async function loadArticle(slug) {
   markdownContent.value = ''
   headings.value = []
 
-  const post = content.find((p) => p.slug === slug)
+  const post = contentConfig.find((p) => p.slug === slug)
   blogPost.value = post
 
   if (!post) {
