@@ -1,6 +1,196 @@
 [
   {
-    "id": 1,
+    "slug": "state-management-in-frontend-frameworks",
+    "title": "前端框架中的状态管理：五个库到底差在哪",
+    "date": "2026-12-11",
+    "column": "技术研究",
+    "tag": [
+      "前端",
+      "状态管理",
+      "React",
+      "Vue3",
+      "技术评论"
+    ],
+    "summary": "前端框架演进沉淀出三个高频易混概念，它们分属不同范围，无法互相比较。按范围排出三层坐标系后会发现：Redux、Zustand、Jotai、Valtio、Pinia 全部挤在第一层，分歧只在通知粒度；而多数项目真正的痛点根本不在这一层，而在进图之前的那道分拣——那是服务端数据的副本。",
+    "filename": "前端框架中的状态管理：五个库到底差在哪.md"
+  },
+  {
+    "slug": "react-core-concepts-data-flow-and-state",
+    "title": "React 核心概念：单向数据流、状态提升、受控组件与状态管理",
+    "date": "2026-12-09",
+    "column": "技术研究",
+    "tag": [
+      "React",
+      "前端",
+      "状态管理",
+      "代码设计"
+    ],
+    "summary": "把 React 的五个核心概念串成一条线：单向数据流决定了状态只能往上抛、状态提升解决了共享、受控组件让 state 成为表单的唯一数据源、useEffect 的依赖比较逼着你不改引用、最后落到 useState → useReducer → Context → Zustand/Redux 的选型。附函数组件改写、不可变更新的坑与决策清单。",
+    "filename": "React 核心概念：单向数据流、状态提升、受控组件与状态管理.md"
+  },
+  {
+    "slug": "css-full-height-layout-guide",
+    "title": "Css Flex 全高布局指南",
+    "date": "2026-11-18",
+    "column": "教程",
+    "tag": [
+      "CSS",
+      "全高布局",
+      "Flex",
+      "前端"
+    ],
+    "summary": "这篇笔记从 Flexbox 的核心能力讲起，深入剖析 Flex 全高布局中高度约束如何沿 DOM 层级传递，重点解决滥用 height: 100% 导致高度链脆弱、多层 `overflow: auto` 嵌套出双滚动条、遗漏 `min-height: 0` / `min-width: 0` 导致滚动失效，以及父级是否为 flex 容器时高度策略不一致等常见问题，帮助把全高应用壳写得更稳、更好维护。",
+    "filename": "Css Flex 全高布局指南.md"
+  },
+  {
+    "slug": "flex-full-height-layout-notes",
+    "title": "Flex 全高布局笔记：min-height、height 与结构层级",
+    "date": "2026-11-18",
+    "column": "教程",
+    "tag": [
+      "CSS",
+      "Flex",
+      "布局",
+      "前端"
+    ],
+    "summary": "这篇笔记从 Flexbox 的核心能力讲起，深入剖析 Flex 全高布局中高度约束如何沿 DOM 层级传递，重点解决滥用 height:100%、多层 overflow:auto 嵌套，以及遗漏 min-height:0 导致滚动失效等维护问题。",
+    "filename": "Flex 全高布局笔记：min-height、height 与结构层级.md"
+  },
+  {
+    "slug": "josh-comeau-css-reset",
+    "title": "精读 Josh Comeau 的 CSS Reset",
+    "date": "2026-11-16",
+    "column": "技术研究",
+    "tag": [
+      "CSS",
+      "前端"
+    ],
+    "summary": "12 条声明，每条对应一个具体的浏览器怪癖或一段过时的技术常识。从 box-sizing 的 244px 溢出，到 macOS 次像素抗锯齿的十年公案，逐条拆开讲清为什么。",
+    "filename": "精读 Josh Comeau 的 CSS Reset.md"
+  },
+  {
+    "slug": "baseline-2026-css-rsvp-card",
+    "title": "2026 Baseline 六项 CSS 新特性实战：用零 JavaScript 做一张活动报名卡",
+    "date": "2026-10-20",
+    "column": "教程",
+    "tag": [
+      "CSS",
+      "前端",
+      "实战案例"
+    ],
+    "summary": "打字就变高的输入框、自己选黑白的文字、用百分比画的波浪、知道自己是第几个的头像——这六项 CSS 在 2026 年成为 Baseline。用一张活动报名卡把它们串起来，附完整可运行页面。",
+    "filename": "2026 Baseline 六项 CSS 新特性实战：用零 JavaScript 做一张活动报名卡.md"
+  },
+  {
+    "slug": "modern-software-nine-layers",
+    "title": "现代软件开发全景图：九层技术栈与哪几层可以不要",
+    "date": "2026-10-18",
+    "column": "技术研究",
+    "tag": [
+      "架构",
+      "技术栈",
+      "系统设计",
+      "工程化",
+      "技术分享"
+    ],
+    "summary": "一张图列出九层技术栈。但真正决定架构的不是\"要搭几层\"，而是\"哪几层可以不要\"——逐层拆解各自的边界、工具的类别错位，以及加层前该看到的三个信号。",
+    "filename": "现代软件开发全景图：九层技术栈与哪几层可以不要.md"
+  },
+  {
+    "slug": "introvert-rest-methods",
+    "title": "摸索出了一些适合 i 人的休息方式",
+    "date": "2026-10-17",
+    "column": "生活方式",
+    "tag": [
+      "i人",
+      "独处",
+      "休息方法"
+    ],
+    "summary": "低能量的人怎么给自己充电？一个 INFJ 摸索出的四种休息方式，以及它们背后那条共同的逻辑。",
+    "filename": "摸索出了一些适合 i 人的休息方式.md"
+  },
+  {
+    "slug": "vite-version-evolution-upgrade",
+    "title": "Vite 6 到 Vite 8：版本演进与升级清单",
+    "date": "2026-10-07",
+    "column": "技术研究",
+    "tag": [
+      "Vite",
+      "前端",
+      "工程化"
+    ],
+    "summary": "Vite 6 加 Environment API，Vite 7 砍 Node 18 和 CJS 产物，Vite 8 把 esbuild + Rollup 换成 Rolldown + Oxc。先把 Vite 解决的八个构建问题摊开，再逐版对改动，最后按业务应用 / 组件库 / 插件作者三类给升级清单。",
+    "filename": "Vite 6 到 Vite 8：版本演进与升级清单.md"
+  },
+  {
+    "slug": "nodejs-module-system",
+    "title": "Node.js 模块化：高频面试问题与机制梳理",
+    "date": "2026-10-03",
+    "column": "技术研究",
+    "tag": [
+      "JavaScript",
+      "Node.js",
+      "前端",
+      "工程化"
+    ],
+    "summary": "面试被问 CommonJS 和 ESM 的区别，答完「值的拷贝 vs 引用」就被追穿了？按出现频次梳理模块化高频问题，补上 require 解析、循环依赖、互操作这三个最常被漏掉的机制。",
+    "filename": "Node.js 模块化：高频面试问题与机制梳理.md"
+  },
+  {
+    "slug": "best-free-figma-plugins",
+    "title": "Figma 年度最佳免费插件合集",
+    "date": "2026-09-16",
+    "column": "技术研究",
+    "tag": [
+      "UI 设计",
+      "设计",
+      "资源整理"
+    ],
+    "summary": "15 款亲测在用的免费 Figma 插件，覆盖图标图形、图片素材、内容填充、配色、组件与设计系统、无障碍、开发交付 7 个环节。含 Iconify、Lordicon、Unsplash、Remove BG、Content Reel、Typescales、Coolors、Contrast、Design Lint、Component Replacer、Stark、html.to.design、Locofy、Autoflow，每款标注「必备 / 推荐」并附实用小技巧。",
+    "filename": "Figma 年度最佳免费插件合集.md"
+  },
+  {
+    "slug": "abort-frontend-async-race",
+    "title": "Abort 之后的前端异步竞态",
+    "date": "2026-09-10",
+    "column": "教程",
+    "tag": [
+      "前端",
+      "Hook",
+      "代码设计"
+    ],
+    "summary": "为什么每次发起新请求前都调用了 abortController.abort()，页面状态依然会被上一次请求污染？本文从「网络中断 ≠ 终止回调执行」的根因讲起：已进入微任务队列的回调无法撤销、catch 分支同样包含业务逻辑、回调自身缺乏版本识别能力。接着对比 isMounted 生命周期判断与 Run ID 版本控制的差异，给出「闭包保存单次调用序号 + Ref 维护全局最新有效序号」的通用校验方案，附可直接复用的 useStreamRunner 模板、连续两次请求的执行时序拆解表，以及「所有异步分支都要校验」「主动取消时同步递增序号」「多任务并行不适用」等关键注意事项。",
+    "filename": "Abort 之后的前端异步竞态.md"
+  },
+  {
+    "slug": "remove-ai-tone-from-technical-writing",
+    "title": "技术文章去 AI 味：五个开源 Skills",
+    "date": "2026-09-10",
+    "column": "技术研究",
+    "tag": [
+      "AI",
+      "写作",
+      "Skills",
+      "写作规范"
+    ],
+    "summary": "让 AI 起草前端技术文章时，常冒出三类毛病：夸张隐喻（把版本号校验叫成「时序仲裁」）、概念错误（把挂载叫「组件存活」）、还有在技术结论后面补一句抒情。我手动改了一遍，再把改动整理成规则，然后去 GitHub 找了五个去 AI 味 Skill，逐个看它们怎么约束 AI 的输出。结论：中文技术文加工程规范语气，用 shuorenhua 保事实、stop-slop-zh 清修辞的组合最对症。",
+    "filename": "技术文章去 AI 味：五个开源 Skills.md"
+  },
+  {
+    "slug": "closure-ref-prevent-stale-updates",
+    "title": "闭包与 Ref：阻止旧请求更新状态",
+    "date": "2026-09-10",
+    "column": "教程",
+    "tag": [
+      "前端",
+      "Hook",
+      "代码设计"
+    ],
+    "summary": "在 SSE、AI 流式输出等场景中，用户连续触发两次生成后，旧请求的回调仍可能交错更新状态：文本来回闪烁、成功被旧错误覆盖。本文以 useFunctionPointStream Hook 为例，说明为什么 abort() 不能替代业务层校验，如何用「闭包保存本次执行版本 + Ref 保存当前有效版本」的 runId 校验模式，在 onChunk、await 之后、catch、finally 等所有副作用位置阻止过期回调提交状态，并给出可直接复用的 useLatestAsyncTask 最小模板与常见踩坑清单。",
+    "filename": "闭包与 Ref：阻止旧请求更新状态.md"
+  },
+  {
+    "slug": "playwright-cli-normalupload-regression-tests",
     "title": "Playwright CLI 为组件库 NormalUpload 生成回归用例实战",
     "date": "2026-08-28",
     "column": "教程",
@@ -16,7 +206,7 @@
     "filename": "Playwright CLI 为组件库 NormalUpload 生成回归用例实战.md"
   },
   {
-    "id": 2,
+    "slug": "shadcn-admin-login-comparison",
     "title": "shadcn 后台管理系统精选：5 个高星开源项目的登录实现对比",
     "date": "2026-08-28",
     "column": "技术研究",
@@ -31,7 +221,7 @@
     "filename": "shadcn 后台管理系统精选：5 个高星开源项目的登录实现对比.md"
   },
   {
-    "id": 3,
+    "slug": "shadcn-admin-design-system",
     "title": "shadcn-admin设计规范分析",
     "date": "2026-08-28",
     "column": "技术研究",
@@ -46,7 +236,7 @@
     "filename": "shadcn-admin设计规范分析.md"
   },
   {
-    "id": 4,
+    "slug": "svg-icon-generation-guide",
     "title": "生成 SVG 图标应该注意什么",
     "date": "2026-08-22",
     "column": "技术研究",
@@ -61,7 +251,7 @@
     "filename": "生成 SVG 图标应该注意什么.md"
   },
   {
-    "id": 5,
+    "slug": "codex-installation-skills-mcp-hooks",
     "title": "Codex 使用指南：安装、Skills、MCP 与 Hook 进阶",
     "date": "2026-08-21",
     "column": "教程",
@@ -78,7 +268,7 @@
     "filename": "Codex 使用指南：安装、Skills、MCP 与 Hook 进阶.md"
   },
   {
-    "id": 6,
+    "slug": "playwright-cli-skills-ui-testing",
     "title": "Playwright CLI + Skills 实现 UI 自动化测试实战",
     "date": "2026-08-20",
     "column": "教程",
@@ -94,7 +284,7 @@
     "filename": "Playwright CLI + Skills 实现 UI 自动化测试实战.md"
   },
   {
-    "id": 7,
+    "slug": "playwright-cli-skills-ecommerce-checkout",
     "title": "Playwright CLI + Skills 跑通电商下单链路-实战案例",
     "date": "2026-08-20",
     "column": "教程",
@@ -110,7 +300,7 @@
     "filename": "Playwright CLI + Skills 跑通电商下单链路-实战案例.md"
   },
   {
-    "id": 8,
+    "slug": "web-illustration-resources",
     "title": "网页插画素材资源整理",
     "date": "2026-08-16",
     "column": "学习笔记",
@@ -125,7 +315,7 @@
     "filename": "网页插画素材资源整理.md"
   },
   {
-    "id": 9,
+    "slug": "blog-docs-works-site-structure",
     "title": "站点三分结构改造：Blog Docs Works",
     "date": "2026-08-10",
     "column": "项目复盘",
@@ -139,7 +329,7 @@
     "filename": "站点三分结构改造：Blog Docs Works.md"
   },
   {
-    "id": 10,
+    "slug": "color-theory-for-frontend-developers",
     "title": "给前端开发者的颜色理论",
     "date": "2026-08-10",
     "column": "技术研究",
@@ -152,7 +342,7 @@
     "filename": "给前端开发者的颜色理论.md"
   },
   {
-    "id": 11,
+    "slug": "css-grid-layout-guide",
     "title": "CSS Grid 布局完全指南 知识点与难点概览",
     "date": "2026-08-08",
     "column": "教程",
@@ -166,7 +356,7 @@
     "filename": "CSS Grid 布局完全指南 知识点与难点概览.md"
   },
   {
-    "id": 12,
+    "slug": "css-typography-showcase",
     "title": "CSS文字样式大赏",
     "date": "2026-08-01",
     "column": "教程",
@@ -182,7 +372,7 @@
     "filename": "CSS文字样式大赏.md"
   },
   {
-    "id": 13,
+    "slug": "svg-coordinate-system",
     "title": "SVG 坐标系统",
     "date": "2026-07-31",
     "column": "技术研究",
@@ -195,7 +385,7 @@
     "filename": "SVG 坐标系统.md"
   },
   {
-    "id": 14,
+    "slug": "progressive-disclosure-translation",
     "title": "设计译文｜渐进式披露",
     "date": "2026-07-31",
     "column": "译文精选",
@@ -207,7 +397,7 @@
     "filename": "设计译文｜渐进式披露.md"
   },
   {
-    "id": 15,
+    "slug": "agent-driven-server-e2e-testing",
     "title": "Agent 驱动的服务端端到端测试：小红书专场分享回顾",
     "date": "2026-06-24",
     "column": "技术研究",
@@ -222,7 +412,7 @@
     "filename": "Agent 驱动的服务端端到端测试：小红书专场分享回顾.md"
   },
   {
-    "id": 16,
+    "slug": "xiaohongshu-gui-agent-testing",
     "title": "Agent驱动的测试：小红书 GUI Agent 实战回顾",
     "date": "2026-05-12",
     "column": "技术研究",
@@ -239,7 +429,7 @@
     "filename": "Agent驱动的测试：小红书 GUI Agent 实战回顾.md"
   },
   {
-    "id": 17,
+    "slug": "spring-poetry",
     "title": "在古诗中感受春天",
     "date": "2026-03-22",
     "column": "随笔",
@@ -250,7 +440,7 @@
     "filename": "在古诗中感受春天.md"
   },
   {
-    "id": 19,
+    "slug": "markdown-rendering-project-analysis",
     "title": "项目分析",
     "date": "2026-03-15",
     "column": "项目复盘",
@@ -261,7 +451,21 @@
     "filename": "项目分析.md"
   },
   {
-    "id": 20,
+    "slug": "spec-mode-explained",
+    "title": "一文快速理解 Spec 模式",
+    "date": "2026-02-28",
+    "column": "技术研究",
+    "tag": [
+      "AI 编程",
+      "AI Agent",
+      "方法论",
+      "文档规范"
+    ],
+    "summary": "从 Vibe Coding 的六大痛点出发讲清 Spec Coding（规范驱动开发 SDD）：为什么\"意图才是真理之源\"、Plan 与 Spec 如何取舍、/spec 三阶段文档（spec.md 项目范围 + tasks.md 任务拆解 + checklist.md 验收清单）如何贯穿整个开发过程，并用\"PWA + 后端邮件\"场景演示 Spec 驱动开发的完整流程，最后对比 Vibe / Plan / Spec 三种 AI Coding 模式各自的适用场景。",
+    "filename": "一文快速理解 Spec 模式.md"
+  },
+  {
+    "slug": "css-responsive-web-design",
     "title": "CSS Responsive Web Design",
     "date": "2026-02-22",
     "column": "教程",
@@ -274,29 +478,21 @@
     "filename": "CSS Responsive Web Design.md"
   },
   {
-    "id": 21,
-    "title": "What Is OpenClaw, Formerly Moltbot Everything You Need To Know",
-    "date": "2026-02-03",
-    "column": "译文精选",
+    "slug": "bun-decline-technical-review",
+    "title": "从 Anthropic 收购 Bun 谈起，聊聊 Bun 的败局",
+    "date": "2025-12-04",
+    "column": "技术研究",
     "tag": [
-      "OpenClaw"
+      "Node.js",
+      "JavaScript",
+      "工程化",
+      "技术评论"
     ],
-    "summary": "想了解 OpenClaw 是什么、为什么流行及风险在哪里？文章梳理它的名称变迁、Moltbook、安全与隐私问题及使用判断。",
-    "filename": "What Is OpenClaw, Formerly Moltbot Everything You Need To Know.md"
+    "summary": "从 Anthropic 收购 Bun 说起，逐层拆解 Bun 的败局：被收购公告里“跳过商业化探索”的话术、零营收与 2600 万美元融资的账、用 JSCore 打补丁兼容 V8 造出的“伪 V8”兼容性负担、Zig 的生态份额，以及“运行时内建路由 / Redis / S3”这种一体化路线为什么在 JS 生态里走不通——并给出 Node.js 补齐基础设施与 Bun 做云服务栈模版之间的划分标准。",
+    "filename": "从 Anthropic 收购 Bun 谈起，聊聊 Bun 的败局.md"
   },
   {
-    "id": 22,
-    "title": "Top 10 OpenClaw Use Cases in 2026 What People Actually Do With It",
-    "date": "2026-01-01",
-    "column": "译文精选",
-    "tag": [
-      "OpenClaw"
-    ],
-    "summary": "OpenClaw 究竟适合处理哪些日常任务？按邮件、简报、日历等 10 类场景介绍实际用法与投入价值，帮助你判断是否值得接入。",
-    "filename": "Top 10 OpenClaw Use Cases in 2026 What People Actually Do With It.md"
-  },
-  {
-    "id": 23,
+    "slug": "tailwind-docs-layout",
     "title": "Tailwind Docs Layout",
     "date": "2025-02-18",
     "column": "教程",
@@ -309,7 +505,7 @@
     "filename": "Tailwind Docs Layout.md"
   },
   {
-    "id": 24,
+    "slug": "css-light-and-dark-theme",
     "title": "CSS light and dark theme",
     "date": "2025-02-16",
     "column": "教程",
@@ -322,7 +518,7 @@
     "filename": "CSS light and dark theme.md"
   },
   {
-    "id": 25,
+    "slug": "css-text-effects",
     "title": "CSS 文本效果",
     "date": "2025-02-12",
     "column": "教程",
@@ -336,7 +532,7 @@
     "filename": "CSS 文本效果.md"
   },
   {
-    "id": 26,
+    "slug": "choosing-english-web-fonts",
     "title": "关于网页上英文字体的基础知识和选择",
     "date": "2025-02-12",
     "column": "技术研究",
@@ -348,7 +544,7 @@
     "filename": "关于网页上英文字体的基础知识和选择.md"
   },
   {
-    "id": 27,
+    "slug": "practical-css-tips",
     "title": "开发中保证你用得到的css小技巧",
     "date": "2024-07-31",
     "column": "教程",
@@ -360,7 +556,7 @@
     "filename": "开发中保证你用得到的css小技巧.md"
   },
   {
-    "id": 28,
+    "slug": "useful-english-sentences",
     "title": "常用的英语句子",
     "date": "2022-01-17",
     "column": "学习笔记",
@@ -371,7 +567,7 @@
     "filename": "常用的英语句子.md"
   },
   {
-    "id": 29,
+    "slug": "code-abstraction-change-and-constants",
     "title": "代码抽象-变与不变",
     "date": "",
     "column": "随笔",
@@ -383,7 +579,7 @@
     "filename": "代码抽象-变与不变.md"
   },
   {
-    "id": 30,
+    "slug": "langlangshan-movie-review",
     "title": "看电影  浪浪山小妖怪到底是喜剧还是悲剧",
     "date": "",
     "column": "随笔",
@@ -395,7 +591,7 @@
     "filename": "看电影  浪浪山小妖怪到底是喜剧还是悲剧.md"
   },
   {
-    "id": 31,
+    "slug": "writing-requirements-documents",
     "title": "如何编写需求文档",
     "date": "",
     "column": "学习笔记",
@@ -408,7 +604,7 @@
     "filename": "如何编写需求文档.md"
   },
   {
-    "id": 32,
+    "slug": "tdesign-layout-framework",
     "title": "如何搭建整体框架 - TDesign",
     "date": "",
     "column": "学习笔记",
@@ -421,7 +617,7 @@
     "filename": "如何搭建整体框架 - TDesign.md"
   },
   {
-    "id": 39,
+    "slug": "meeting-impossible-deadlines",
     "title": "如何利用这个简单的框架来应对不可能完成的截止日期 ",
     "date": "",
     "column": "学习笔记",
@@ -434,7 +630,7 @@
     "filename": "如何利用这个简单的框架来应对不可能完成的截止日期 .md"
   },
   {
-    "id": 34,
+    "slug": "writing-better-paragraphs",
     "title": "写好段落，不仅是技巧，更是结构和思维 - 知乎",
     "date": "",
     "column": "学习笔记",
@@ -446,7 +642,7 @@
     "filename": "写好段落，不仅是技巧，更是结构和思维 - 知乎.md"
   },
   {
-    "id": 35,
+    "slug": "born-to-win-english-essays",
     "title": "新东方美文背诵30篇 (Born to win)",
     "date": "",
     "column": "学习笔记",
@@ -458,7 +654,7 @@
     "filename": "新东方美文背诵30篇 (Born to win).md"
   },
   {
-    "id": 36,
+    "slug": "open-source-ai-voice-projects",
     "title": "AI语音处理爆发：3个值得了解的GitHub开源项目",
     "date": "",
     "column": "技术研究",
@@ -470,7 +666,7 @@
     "filename": "AI语音处理爆发：3个值得了解的GitHub开源项目.md"
   },
   {
-    "id": 37,
+    "slug": "monorepo-component-library-refactor",
     "title": "Monorepo 组件库架构的改造",
     "date": "",
     "column": "项目复盘",
@@ -482,17 +678,5 @@
     ],
     "summary": "组件库如何从单体 Vue 2 项目迁到 Monorepo？记录工作区、构建、示例环境与组件拆分中的实际改造及问题处理，供类似迁移参考。",
     "filename": "Monorepo 组件库架构的改造.md"
-  },
-  {
-    "id": 38,
-    "title": "What is OpenClaw The Viral AI Agent Explained (February 2026)",
-    "date": "",
-    "column": "译文精选",
-    "tag": [
-      "OpenClaw",
-      "AI Agent"
-    ],
-    "summary": "OpenClaw 为何迅速流行，实际风险在哪里？文章梳理产品机制、传播原因、Moltbook 与安全问题，帮助你判断适用场景。",
-    "filename": "What is OpenClaw The Viral AI Agent Explained (February 2026).md"
   }
 ]

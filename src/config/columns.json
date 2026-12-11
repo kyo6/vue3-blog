@@ -3,13 +3,13 @@
     "slug": "tech",
     "name": "技术研究",
     "desc": "理解机制——读完「懂了」",
-    "count": 9
+    "count": 19
   },
   {
     "slug": "howto",
     "name": "教程",
     "desc": "照步骤做出来——读完「跑通了」",
-    "count": 11
+    "count": 16
   },
   {
     "slug": "retro",
@@ -27,12 +27,18 @@
     "slug": "translate",
     "name": "译文精选",
     "desc": "读译作",
-    "count": 4
+    "count": 1
   },
   {
     "slug": "essay",
     "name": "随笔",
     "desc": "读个人观点",
     "count": 3
+  },
+  {
+    "slug": "lifestyle",
+    "name": "生活方式",
+    "desc": "读生活方法——怎么把日子过好",
+    "count": 1
   }
 ]

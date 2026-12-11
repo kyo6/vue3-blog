@@ -1,9 +1,10 @@
 <script setup>
 import { ref, computed, watch, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import content from '@/config/content.json'
+import contentConfig from '@/config/content.json'
 import MarkdownViewer from '@/components/MarkdownViewer.vue'
 import ArticleToc from '@/components/ArticleToc.vue'
+import FontModeToggle from '@/components/FontModeToggle.vue'
 import { columnSlug } from '@/config/columns.js'
 
 const route = useRoute()
@@ -27,10 +28,12 @@ const columnLink = computed(() => {
 const docModules = import.meta.glob('../../blogs/*.md', { query: '?raw', import: 'default' })
 
 // 上一篇 / 下一篇
-const currentIndex = computed(() => content.findIndex((p) => p.id === parseInt(route.params.id)))
-const prevPost = computed(() => (currentIndex.value > 0 ? content[currentIndex.value - 1] : null))
+const currentIndex = computed(() => contentConfig.findIndex((p) => p.slug === route.params.slug))
+const prevPost = computed(() => (currentIndex.value > 0 ? contentConfig[currentIndex.value - 1] : null))
 const nextPost = computed(() =>
-  currentIndex.value < content.length - 1 ? content[currentIndex.value + 1] : null
+  currentIndex.value >= 0 && currentIndex.value < contentConfig.length - 1
+    ? contentConfig[currentIndex.value + 1]
+    : null
 )
 
 // 去除 YAML front matter（--- 包裹的块）
@@ -38,13 +41,13 @@ function stripFrontMatter(raw) {
   return raw.replace(/^---[\s\S]*?---\r?\n?/, '').trimStart()
 }
 
-async function loadArticle(id) {
+async function loadArticle(slug) {
   loading.value = true
   error.value = null
   markdownContent.value = ''
   headings.value = []
 
-  const post = content.find((p) => p.id === parseInt(id))
+  const post = contentConfig.find((p) => p.slug === slug)
   blogPost.value = post
 
   if (!post) {
@@ -71,24 +74,24 @@ async function loadArticle(id) {
   }
 }
 
-// 路由 id 变化时重新加载（上一篇/下一篇切换场景）
+// 路由 slug 变化时重新加载（上一篇/下一篇切换场景）
 watch(
-  () => route.params.id,
-  (id) => {
-    loadArticle(id)
+  () => route.params.slug,
+  (slug) => {
+    loadArticle(slug)
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 )
 
-onMounted(() => loadArticle(route.params.id))
+onMounted(() => loadArticle(route.params.slug))
 </script>
 
 <template>
-  <div class="px-6 py-10">
+  <div class="article-detail px-6 pt-14 pb-24">
     <!-- 单一参考系：Header / 正文 / 导航共享 max-w-3xl -->
     <div class="mx-auto w-full max-w-3xl">
       <button
-        class="flex items-center gap-1 mb-8 text-sm text-gray-600 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-200 transition-colors"
+        class="art-back flex items-center gap-1 mb-8 text-sm transition-colors"
         @click="router.back()"
       >
         <svg
@@ -117,51 +120,52 @@ onMounted(() => loadArticle(route.params.id))
       </div>
 
       <template v-else-if="blogPost">
-        <header class="mb-8 pb-6 border-b border-gray-200 dark:border-gray-700">
+        <header class="art-header mb-8 pb-6 border-b">
           <div class="flex flex-wrap items-center gap-2 mb-3">
             <router-link
               v-if="columnLink"
               :to="columnLink"
-              class="px-2 py-0.5 text-xs font-semibold rounded bg-violet-100 text-violet-700 hover:bg-violet-200 dark:bg-violet-500/15 dark:text-violet-300 dark:hover:bg-violet-500/25 transition-colors"
+              class="art-column px-2 py-0.5 text-xs font-semibold rounded transition-colors"
             >
               {{ blogPost.column }}
             </router-link>
             <span
               v-for="tag in blogPost.tag"
               :key="tag"
-              class="px-2 py-0.5 text-xs font-semibold rounded bg-gray-100 text-gray-700 dark:bg-gray-900 dark:text-gray-300"
+              class="art-tag px-2 py-0.5 text-xs font-semibold rounded"
             >
               {{ tag }}
             </span>
           </div>
-          <h1 class="text-3xl font-bold text-gray-900 dark:text-white mb-3">
+          <h1 class="art-title text-3xl font-bold mb-3">
             {{ blogPost.title }}
           </h1>
-          <time class="text-sm text-gray-500 dark:text-gray-400">{{ blogPost.date }}</time>
+          <div class="flex items-center justify-between gap-3">
+            <time class="art-meta text-sm">{{ blogPost.date }}</time>
+            <FontModeToggle />
+          </div>
         </header>
 
         <!-- 正文区：TOC 绝对定位到右侧页边距，不参与居中计算 -->
         <div class="relative">
-          <div class="prose prose-slate dark:prose-dark max-w-none prose-headings:scroll-mt-20">
+          <div class="prose max-w-none prose-headings:scroll-mt-20">
             <MarkdownViewer :markdown="markdownContent" @headings="headings = $event" />
           </div>
 
           <ArticleToc
             v-if="showToc"
             :headings="headings"
-            class="hidden xl:block absolute top-0 bottom-0 left-full ml-10 w-[220px] pointer-events-none"
+            class="hidden xl:block absolute top-0 bottom-0 left-full ml-10 pointer-events-none"
           />
         </div>
 
-        <nav class="mt-12 pt-6 border-t border-gray-200 dark:border-gray-700 grid grid-cols-2 gap-4">
+        <nav class="art-pager mt-12 pt-6 border-t grid grid-cols-2 gap-4">
           <router-link
             v-if="prevPost"
-            :to="{ name: 'blog-article', params: { id: prevPost.id } }"
-            class="group flex flex-col gap-1 p-4 rounded-lg border border-gray-200 dark:border-gray-700 hover:border-violet-400 dark:hover:border-violet-500 transition-colors"
+            :to="{ name: 'blog-article', params: { slug: prevPost.slug } }"
+            class="art-pager-link group flex flex-col gap-1 p-4 rounded-lg border transition-colors"
           >
-            <span
-              class="flex items-center gap-1 text-xs text-gray-400 dark:text-gray-500 group-hover:text-violet-500 transition-colors"
-            >
+            <span class="art-pager-label flex items-center gap-1 text-xs transition-colors">
               <svg
                 xmlns="http://www.w3.org/2000/svg"
                 class="w-3.5 h-3.5"
@@ -176,9 +180,7 @@ onMounted(() => loadArticle(route.params.id))
               </svg>
               Previous
             </span>
-            <span
-              class="text-sm font-medium text-gray-700 dark:text-gray-300 group-hover:text-violet-600 dark:group-hover:text-violet-400 line-clamp-2 transition-colors"
-            >
+            <span class="art-pager-title text-sm font-medium line-clamp-2 transition-colors">
               {{ prevPost.title }}
             </span>
           </router-link>
@@ -186,12 +188,10 @@ onMounted(() => loadArticle(route.params.id))
 
           <router-link
             v-if="nextPost"
-            :to="{ name: 'blog-article', params: { id: nextPost.id } }"
-            class="group flex flex-col items-end gap-1 p-4 rounded-lg border border-gray-200 dark:border-gray-700 hover:border-violet-400 dark:hover:border-violet-500 transition-colors"
+            :to="{ name: 'blog-article', params: { slug: nextPost.slug } }"
+            class="art-pager-link group flex flex-col items-end gap-1 p-4 rounded-lg border transition-colors"
           >
-            <span
-              class="flex items-center gap-1 text-xs text-gray-400 dark:text-gray-500 group-hover:text-violet-500 transition-colors"
-            >
+            <span class="art-pager-label flex items-center gap-1 text-xs transition-colors">
               Next
               <svg
                 xmlns="http://www.w3.org/2000/svg"
@@ -207,7 +207,7 @@ onMounted(() => loadArticle(route.params.id))
               </svg>
             </span>
             <span
-              class="text-sm font-medium text-gray-700 dark:text-gray-300 group-hover:text-violet-600 dark:group-hover:text-violet-400 text-right line-clamp-2 transition-colors"
+              class="art-pager-title text-sm font-medium text-right line-clamp-2 transition-colors"
             >
               {{ nextPost.title }}
             </span>
