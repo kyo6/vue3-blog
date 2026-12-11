@@ -1,5 +1,20 @@
 [
   {
+    "slug": "state-management-in-frontend-frameworks",
+    "title": "前端框架中的状态管理：五个库到底差在哪",
+    "date": "2026-12-11",
+    "column": "技术研究",
+    "tag": [
+      "前端",
+      "状态管理",
+      "React",
+      "Vue3",
+      "技术评论"
+    ],
+    "summary": "前端框架演进沉淀出三个高频易混概念，它们分属不同范围，无法互相比较。按范围排出三层坐标系后会发现：Redux、Zustand、Jotai、Valtio、Pinia 全部挤在第一层，分歧只在通知粒度；而多数项目真正的痛点根本不在这一层，而在进图之前的那道分拣——那是服务端数据的副本。",
+    "filename": "前端框架中的状态管理：五个库到底差在哪.md"
+  },
+  {
     "slug": "react-core-concepts-data-flow-and-state",
     "title": "React 核心概念：单向数据流、状态提升、受控组件与状态管理",
     "date": "2026-12-09",
