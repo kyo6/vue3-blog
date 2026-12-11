@@ -4,6 +4,14 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Chat Layout</title>
+    <script>
+      // 内嵌（iframe）或 ?embed=1：隐藏配置卡片，避免文章窄栏被挤扁
+      (() => {
+        const params = new URLSearchParams(location.search);
+        const embedded = params.get('embed') === '1' || window.self !== window.top;
+        if (embedded) document.documentElement.classList.add('is-embed');
+      })();
+    </script>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -116,19 +124,428 @@
       .toggle-track.is-on::after {
         transform: translateX(16px);
       }
+      /* 内嵌模式：只保留壳 + 聊天区，突出全高滚动链 */
+      html.is-embed [data-config-panel] {
+        display: none !important;
+      }
+      html.is-embed [data-embed-hide] {
+        display: none !important;
+      }
+
+      /* ===== chatcn-style chat panel（浅色，对齐左侧配置卡） ===== */
+      .chatcn-panel {
+        --cc-bg: #ffffff;
+        --cc-surface: #f8fafc;
+        --cc-elevated: #f1f5f9;
+        --cc-border: #e2e8f0;
+        --cc-fg: #0f172a;
+        --cc-muted: #64748b;
+        --cc-dim: #94a3b8;
+        --cc-user: #f1f5f9;
+        --cc-code: #334155;
+        --cc-add: rgba(22, 163, 74, 0.12);
+        --cc-del: rgba(220, 38, 38, 0.1);
+        --cc-add-fg: #15803d;
+        --cc-del-fg: #b91c1c;
+        background: var(--cc-bg);
+        color: var(--cc-fg);
+        border-color: var(--cc-border);
+      }
+      .chatcn-panel * {
+        box-sizing: border-box;
+      }
+      .chatcn-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 12px 16px;
+        border-bottom: 1px solid var(--cc-border);
+        flex-shrink: 0;
+      }
+      .chatcn-title {
+        margin: 0;
+        font-size: 14px;
+        font-weight: 500;
+        color: var(--cc-muted);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .chatcn-new {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        height: 32px;
+        padding: 0 10px;
+        border-radius: 8px;
+        border: 1px solid var(--cc-border);
+        background: transparent;
+        color: var(--cc-fg);
+        font-size: 13px;
+        cursor: pointer;
+        flex-shrink: 0;
+      }
+      .chatcn-new:hover {
+        background: var(--cc-elevated);
+      }
+      .chatcn-thread {
+        flex: 1 1 0;
+        min-height: 0;
+        overflow-x: hidden;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        padding: 16px 16px 12px;
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 14px;
+      }
+      /* 禁止消息被 flex 压缩；高度不够时由 thread 滚动，而不是把 Edit 卡压成一条线 */
+      .chatcn-thread > * {
+        flex-shrink: 0;
+      }
+      .chatcn-thread::-webkit-scrollbar {
+        width: 6px;
+      }
+      .chatcn-thread::-webkit-scrollbar-thumb {
+        background: #cbd5e1;
+        border-radius: 4px;
+      }
+      .chatcn-user {
+        align-self: flex-end;
+        max-width: min(86%, 520px);
+        padding: 10px 14px;
+        border-radius: 16px;
+        background: var(--cc-user);
+        font-size: 14px;
+        line-height: 1.55;
+        color: var(--cc-fg);
+      }
+      .chatcn-thinking {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 13px;
+        color: var(--cc-muted);
+      }
+      .chatcn-thinking-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 999px;
+        background: var(--cc-muted);
+        animation: chatcn-pulse 1s ease-in-out infinite;
+      }
+      @keyframes chatcn-pulse {
+        0%, 100% { opacity: 0.35; }
+        50% { opacity: 1; }
+      }
+      .chatcn-tool {
+        border: 0;
+        background: transparent;
+        color: inherit;
+        width: 100%;
+        text-align: left;
+        padding: 0;
+        cursor: pointer;
+      }
+      .chatcn-tool-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-height: 28px;
+        font-size: 13px;
+        color: var(--cc-muted);
+      }
+      .chatcn-tool-row i {
+        width: 14px;
+        text-align: center;
+        color: var(--cc-dim);
+        flex-shrink: 0;
+      }
+      .chatcn-tool-label {
+        flex: 1;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .chatcn-tool-label code {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        font-size: 12px;
+        color: var(--cc-code);
+      }
+      .chatcn-tool-meta {
+        color: var(--cc-dim);
+        font-size: 12px;
+        flex-shrink: 0;
+      }
+      .chatcn-tool-body {
+        display: none;
+        margin: 6px 0 4px 22px;
+        padding: 10px 12px;
+        border-radius: 10px;
+        background: var(--cc-surface);
+        border: 1px solid var(--cc-border);
+        font-size: 12px;
+        line-height: 1.5;
+        color: var(--cc-muted);
+        white-space: pre-wrap;
+      }
+      .chatcn-tool.is-open .chatcn-tool-body {
+        display: block;
+      }
+      .chatcn-tool.is-open .chatcn-chevron {
+        transform: rotate(180deg);
+      }
+      .chatcn-chevron {
+        transition: transform 0.15s ease;
+        font-size: 10px;
+        color: var(--cc-dim);
+      }
+      .chatcn-assistant {
+        font-size: 14px;
+        line-height: 1.65;
+        color: var(--cc-fg);
+        white-space: pre-wrap;
+      }
+      .chatcn-assistant .chatcn-caret {
+        display: inline-block;
+        width: 1.5px;
+        height: 1em;
+        margin-left: 1px;
+        vertical-align: -2px;
+        background: var(--cc-fg);
+        animation: chatcn-blink 0.9s step-end infinite;
+      }
+      @keyframes chatcn-blink {
+        50% { opacity: 0; }
+      }
+      .chatcn-edit {
+        border: 1px solid var(--cc-border);
+        border-radius: 12px;
+        background: var(--cc-surface);
+        overflow: hidden;
+      }
+      .chatcn-edit-head {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        width: 100%;
+        padding: 10px 12px;
+        border: 0;
+        background: transparent;
+        color: var(--cc-fg);
+        font-size: 13px;
+        cursor: pointer;
+        text-align: left;
+      }
+      .chatcn-edit-head code {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        font-size: 12px;
+      }
+      .chatcn-badge {
+        margin-left: auto;
+        font-size: 11px;
+        color: #b45309;
+        background: rgba(245, 158, 11, 0.14);
+        border-radius: 999px;
+        padding: 2px 8px;
+        flex-shrink: 0;
+      }
+      .chatcn-badge.is-done {
+        color: #15803d;
+        background: rgba(22, 163, 74, 0.12);
+      }
+      .chatcn-badge.is-denied {
+        color: #b91c1c;
+        background: rgba(220, 38, 38, 0.1);
+      }
+      .chatcn-diff {
+        display: none;
+        border-top: 1px solid var(--cc-border);
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        font-size: 12px;
+        line-height: 1.55;
+        overflow-x: auto;
+      }
+      .chatcn-edit.is-open .chatcn-diff {
+        display: block;
+      }
+      .chatcn-edit.is-open .chatcn-chevron {
+        transform: rotate(180deg);
+      }
+      .chatcn-diff-line {
+        display: grid;
+        grid-template-columns: 36px 1fr;
+        padding: 0 8px;
+      }
+      .chatcn-diff-line .ln {
+        color: var(--cc-dim);
+        user-select: none;
+        text-align: right;
+        padding-right: 10px;
+      }
+      .chatcn-diff-line.is-del {
+        background: var(--cc-del);
+        color: var(--cc-del-fg);
+      }
+      .chatcn-diff-line.is-add {
+        background: var(--cc-add);
+        color: var(--cc-add-fg);
+      }
+      .chatcn-diff-line.is-ctx {
+        color: var(--cc-code);
+      }
+      .chatcn-actions {
+        display: none;
+        gap: 8px;
+        padding: 10px 12px 12px;
+        border-top: 1px solid var(--cc-border);
+      }
+      .chatcn-edit.is-open .chatcn-actions {
+        display: flex;
+      }
+      .chatcn-actions button {
+        height: 32px;
+        padding: 0 12px;
+        border-radius: 8px;
+        border: 1px solid var(--cc-border);
+        background: var(--cc-elevated);
+        color: var(--cc-fg);
+        font-size: 13px;
+        cursor: pointer;
+      }
+      .chatcn-actions .is-primary {
+        background: #0f172b;
+        color: #f8fafc;
+        border-color: #0f172b;
+      }
+      .chatcn-actions button:disabled {
+        opacity: 0.5;
+        cursor: default;
+      }
+      .chatcn-composer-wrap {
+        flex-shrink: 0;
+        padding: 8px 10px 10px;
+        background: var(--cc-bg);
+        border-top: 1px solid var(--cc-border);
+        position: relative;
+        z-index: 1;
+      }
+      .chatcn-composer {
+        border: 1px solid var(--cc-border);
+        border-radius: 14px;
+        background: var(--cc-surface);
+        padding: 8px 10px 6px;
+      }
+      .chatcn-input {
+        width: 100%;
+        border: 0;
+        outline: none;
+        resize: none;
+        background: transparent;
+        color: var(--cc-fg);
+        font: inherit;
+        font-size: 14px;
+        line-height: 1.45;
+        min-height: 28px;
+        max-height: 96px;
+      }
+      .chatcn-input::placeholder {
+        color: var(--cc-dim);
+      }
+      .chatcn-composer-bar {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin-top: 6px;
+        flex-wrap: wrap;
+      }
+      .chatcn-icon-btn,
+      .chatcn-model,
+      .chatcn-send {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border: 0;
+        background: transparent;
+        color: var(--cc-muted);
+        cursor: pointer;
+        height: 32px;
+        border-radius: 8px;
+      }
+      .chatcn-icon-btn {
+        width: 32px;
+      }
+      .chatcn-icon-btn:hover,
+      .chatcn-model:hover {
+        background: var(--cc-elevated);
+        color: var(--cc-fg);
+      }
+      .chatcn-model {
+        gap: 6px;
+        padding: 0 8px;
+        font-size: 12px;
+      }
+      .chatcn-effort {
+        display: inline-flex;
+        align-items: center;
+        padding: 2px;
+        border-radius: 8px;
+        background: var(--cc-elevated);
+        margin-left: auto;
+      }
+      .chatcn-effort button {
+        border: 0;
+        background: transparent;
+        color: var(--cc-dim);
+        font-size: 12px;
+        height: 26px;
+        padding: 0 8px;
+        border-radius: 6px;
+        cursor: pointer;
+      }
+      .chatcn-effort button.is-active {
+        background: #ffffff;
+        color: var(--cc-fg);
+        box-shadow: 0 1px 2px rgb(15 23 42 / 0.08);
+      }
+      .chatcn-send {
+        width: 32px;
+        border-radius: 999px;
+        background: #0f172b;
+        color: #f8fafc;
+      }
+      .chatcn-send:hover {
+        opacity: 0.9;
+      }
+      .chatcn-send.is-stop {
+        background: #ef4444;
+        color: #fff;
+      }
+      .chatcn-hidden {
+        display: none !important;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .chatcn-thinking-dot,
+        .chatcn-assistant .chatcn-caret {
+          animation: none;
+        }
+      }
     </style>
   </head>
   <body class="antialiased text-foreground">
     <div class="flex flex-col h-screen bg-slate-50">
       <!-- Header -->
-      <header class="h-[56px] bg-background flex items-center justify-between border-b border-border flex-shrink-0">
-        <div class="flex items-center gap-2 px-4">
-          <div class="size-7 rounded-md bg-primary text-primary-foreground flex items-center justify-center text-xs">
+      <header class="h-[56px] bg-background flex items-center justify-between border-b border-border flex-shrink-0 gap-2">
+        <div class="flex items-center gap-2 px-3 sm:px-4 min-w-0">
+          <div class="size-7 rounded-md bg-primary text-primary-foreground flex items-center justify-center text-xs flex-shrink-0">
             <i class="fa-solid fa-cube"></i>
           </div>
-          <span class="text-sm font-semibold tracking-tight">DeepSeek Chat</span>
+          <span class="text-sm font-semibold tracking-tight truncate">DeepSeek Chat</span>
         </div>
-        <div class="flex flex-1 items-center px-2">
+        <div class="hidden lg:flex flex-1 items-center px-2 min-w-0">
           <nav class="flex items-center gap-1">
             <a href="#" class="px-3 py-1.5 text-sm rounded-md text-muted-foreground hover:bg-accent hover:text-foreground transition-colors">模型</a>
             <a href="#" class="px-3 py-1.5 text-sm rounded-md bg-accent text-foreground font-medium">应用</a>
@@ -137,7 +554,7 @@
             <a href="#" class="px-3 py-1.5 text-sm rounded-md text-muted-foreground hover:bg-accent hover:text-foreground transition-colors">API参考</a>
           </nav>
         </div>
-        <div class="flex items-center gap-2 pr-4">
+        <div class="flex items-center gap-1 sm:gap-2 pr-3 sm:pr-4 flex-shrink-0">
           <button
             type="button"
             class="size-9 rounded-md text-muted-foreground hover:bg-accent hover:text-foreground transition-colors focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
@@ -147,15 +564,18 @@
           </button>
           <div class="flex items-center gap-2 pl-1">
             <img src="https://placehold.co/32x32/0f172b/f8fafc?text=测" alt="用户头像" class="size-8 rounded-full" />
-            <span class="text-sm text-muted-foreground">测试工程师</span>
+            <span class="hidden md:inline text-sm text-muted-foreground">测试工程师</span>
           </div>
         </div>
       </header>
 
       <!-- Body -->
       <div class="flex-1 flex min-h-0">
-        <!-- Sidebar -->
-        <aside class="w-[208px] bg-background flex-shrink-0 flex flex-col border-e border-border">
+        <!-- Sidebar：窄屏隐藏，避免挤占主区 -->
+        <aside
+          data-embed-hide
+          class="hidden md:flex w-[208px] bg-background flex-shrink-0 flex-col border-e border-border"
+        >
           <nav class="flex-1 overflow-y-auto px-2 mt-3 pb-4 space-y-4 scrollbar-hide">
             <div>
               <a
@@ -248,31 +668,34 @@
         <main class="flex-1 min-w-0 overflow-hidden bg-slate-50">
           <div class="flex flex-col h-full">
             <!-- Toolbar -->
-            <div class="flex items-center justify-between py-3 px-5 border-b border-border bg-background flex-shrink-0">
+            <div class="flex items-center justify-between gap-3 py-3 px-3 sm:px-5 border-b border-border bg-background flex-shrink-0">
               <div class="flex flex-col gap-0.5 min-w-0">
-                <h1 class="text-sm font-semibold tracking-tight">智能体应用 - 演示</h1>
-                <p class="text-xs text-muted-foreground">API 配置 · 指令 · 知识 · 技能 · 记忆</p>
+                <h1 class="text-sm font-semibold tracking-tight truncate">智能体应用 - 演示</h1>
+                <p class="hidden sm:block text-xs text-muted-foreground truncate">API 配置 · 指令 · 知识 · 技能 · 记忆</p>
               </div>
-              <div class="flex items-center gap-2">
+              <div class="flex items-center gap-2 flex-shrink-0">
                 <button
                   type="button"
-                  class="inline-flex items-center justify-center h-9 px-4 rounded-md border border-border bg-background text-sm font-medium shadow-xs hover:bg-accent hover:text-accent-foreground transition-colors focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                  class="hidden sm:inline-flex items-center justify-center h-9 px-3 sm:px-4 rounded-md border border-border bg-background text-sm font-medium shadow-xs hover:bg-accent hover:text-accent-foreground transition-colors focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
                 >
                   版本管理
                 </button>
                 <button
                   type="button"
-                  class="inline-flex items-center justify-center h-9 px-4 rounded-md bg-primary text-primary-foreground text-sm font-medium shadow-xs hover:bg-primary/90 transition-colors focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                  class="inline-flex items-center justify-center h-9 px-3 sm:px-4 rounded-md bg-primary text-primary-foreground text-sm font-medium shadow-xs hover:bg-primary/90 transition-colors focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
                 >
                   发布
                 </button>
               </div>
             </div>
 
-            <!-- Dual panes -->
-            <div class="flex-1 min-h-0 flex gap-4 p-4">
-              <!-- Config panel -->
-              <section class="w-[42%] min-w-[320px] flex flex-col rounded-xl border border-border bg-card shadow-sm overflow-hidden">
+            <!-- Dual panes：宽屏左右；窄屏上下堆叠 -->
+            <div class="flex-1 min-h-0 flex flex-col lg:flex-row gap-3 sm:gap-4 p-3 sm:p-4">
+              <!-- Config panel：内嵌模式隐藏；窄屏在上且限高，给聊天区留滚动空间 -->
+              <section
+                data-config-panel
+                class="w-full lg:w-[42%] lg:min-w-[280px] xl:min-w-[320px] max-h-[26%] lg:max-h-none flex flex-col rounded-xl border border-border bg-card shadow-sm overflow-hidden flex-shrink-0 lg:flex-shrink"
+              >
                 <div class="flex items-center gap-1 px-3 pt-3 border-b border-border flex-shrink-0 overflow-x-auto">
                   <button type="button" data-tab="api" class="tab-trigger px-3 py-2 text-sm text-muted-foreground border-b-2 border-transparent hover:text-foreground transition-colors whitespace-nowrap">
                     API 配置
@@ -477,89 +900,43 @@
                 </div>
               </section>
 
-              <!-- Chat preview -->
-              <section class="flex-1 min-w-0 flex flex-col rounded-xl border border-border bg-card shadow-sm overflow-hidden">
-                <div class="flex items-center justify-between gap-3 px-4 py-3 border-b border-border flex-shrink-0">
-                  <div class="min-w-0">
-                    <h2 class="text-sm font-semibold truncate">产品咨询演示</h2>
-                    <p class="text-xs text-muted-foreground">预览当前指令与知识库效果</p>
-                  </div>
-                  <span class="inline-flex items-center rounded-md bg-secondary px-2 py-0.5 text-xs font-medium text-secondary-foreground whitespace-nowrap">
-                    DeepSeek-V3
-                  </span>
+              <!-- Chat preview · chatcn-style static demo -->
+              <section class="chatcn-panel flex-1 min-h-0 basis-[58%] lg:basis-auto min-w-0 flex flex-col rounded-xl border shadow-sm overflow-hidden">
+                <div class="chatcn-header">
+                  <h2 class="chatcn-title" data-chatcn-title>Fix the slow runs page</h2>
+                  <button type="button" class="chatcn-new" data-chatcn-new aria-label="New chat">
+                    <i class="fa-solid fa-pen"></i>
+                    New chat
+                  </button>
                 </div>
 
-                <div class="flex-1 min-h-0 overflow-y-auto px-4 py-4 space-y-4">
-                  <div class="flex justify-end">
-                    <div class="max-w-[80%] rounded-xl bg-primary text-primary-foreground px-3.5 py-2.5 text-sm leading-relaxed">
-                      你们的智能体支持挂载私有知识库吗？大概怎么计费？
-                    </div>
-                  </div>
+                <div class="chatcn-thread" data-chatcn-thread role="log" aria-live="polite"></div>
 
-                  <div class="flex justify-start gap-2">
-                    <div class="size-7 rounded-full bg-secondary flex items-center justify-center text-[10px] font-semibold text-secondary-foreground flex-shrink-0 mt-0.5">
-                      AI
+                <div class="chatcn-composer-wrap">
+                  <div class="chatcn-composer">
+                    <textarea
+                      class="chatcn-input"
+                      data-chatcn-input
+                      rows="1"
+                      placeholder="Ask anything…"
+                    ></textarea>
+                    <div class="chatcn-composer-bar">
+                      <button type="button" class="chatcn-icon-btn" aria-label="Attach file">
+                        <i class="fa-solid fa-paperclip"></i>
+                      </button>
+                      <button type="button" class="chatcn-model" data-chatcn-model>
+                        Claude Sonnet 5.5
+                        <i class="fa-solid fa-chevron-down text-[10px]"></i>
+                      </button>
+                      <div class="chatcn-effort" role="group" aria-label="Reasoning effort">
+                        <button type="button" data-effort="low">Low</button>
+                        <button type="button" data-effort="medium" class="is-active">Medium</button>
+                        <button type="button" data-effort="high">High</button>
+                      </div>
+                      <button type="button" class="chatcn-send" data-chatcn-send aria-label="Send">
+                        <i class="fa-solid fa-arrow-up" data-chatcn-send-icon></i>
+                      </button>
                     </div>
-                    <div class="max-w-[80%] rounded-xl bg-muted px-3.5 py-2.5 text-sm leading-relaxed text-foreground">
-                      支持。你可以在「知识」页上传 PDF / Markdown，索引完成后对话会自动检索相关切片。
-                      <ul class="mt-2 space-y-1 list-disc pl-4 text-muted-foreground">
-                        <li>标准版：每个应用最多 5 个知识库</li>
-                        <li>专业版：按向量存储容量计费</li>
-                        <li>企业版：支持私有化部署与审计</li>
-                      </ul>
-                    </div>
-                  </div>
-
-                  <div class="flex justify-end">
-                    <div class="max-w-[80%] rounded-xl bg-primary text-primary-foreground px-3.5 py-2.5 text-sm leading-relaxed">
-                      接入 API 大概需要哪些步骤？
-                    </div>
-                  </div>
-
-                  <div class="flex justify-start gap-2">
-                    <div class="size-7 rounded-full bg-secondary flex items-center justify-center text-[10px] font-semibold text-secondary-foreground flex-shrink-0 mt-0.5">
-                      AI
-                    </div>
-                    <div class="max-w-[80%] rounded-xl bg-muted px-3.5 py-2.5 text-sm leading-relaxed text-foreground">
-                      按下面顺序即可：
-                      <ol class="mt-2 space-y-1 list-decimal pl-4 text-muted-foreground">
-                        <li>在控制台创建应用并复制 API Key</li>
-                        <li>配置 Base URL 为官方兼容端点</li>
-                        <li>用 Chat Completions 发送 messages</li>
-                        <li>发布前用右侧预览验证指令效果</li>
-                      </ol>
-                    </div>
-                  </div>
-
-                  <div class="flex justify-end">
-                    <div class="max-w-[80%] rounded-xl bg-primary text-primary-foreground px-3.5 py-2.5 text-sm leading-relaxed">
-                      好的，帮我总结一下当前演示应用的能力边界。
-                    </div>
-                  </div>
-
-                  <div class="flex justify-start gap-2">
-                    <div class="size-7 rounded-full bg-secondary flex items-center justify-center text-[10px] font-semibold text-secondary-foreground flex-shrink-0 mt-0.5">
-                      AI
-                    </div>
-                    <div class="max-w-[80%] rounded-xl bg-muted px-3.5 py-2.5 text-sm leading-relaxed text-foreground">
-                      当前演示应用可回答产品功能、定价与接入流程；已开启联网搜索与文件解析，未开启代码解释器与长期记忆。不确定的内容会明确说明，不会编造未上线能力。
-                    </div>
-                  </div>
-                </div>
-
-                <div class="flex-shrink-0 border-t border-border p-3">
-                  <div class="flex items-center gap-2">
-                    <input
-                      type="text"
-                      placeholder="输入消息以预览对话效果…"
-                      class="flex h-9 flex-1 rounded-md border border-input bg-background px-3 text-sm shadow-xs placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
-                    />
-                    <button
-                      type="button"
-                      class="inline-flex items-center justify-center h-9 px-4 rounded-md bg-primary text-primary-foreground text-sm font-medium shadow-xs hover:bg-primary/90 transition-colors focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
-                    >
-                      发送
-                    </button>
                   </div>
                 </div>
               </section>
@@ -608,6 +985,287 @@
           btn.querySelector('.toggle-track').classList.toggle('is-on', next);
         });
       });
+
+      // ===== chatcn demo replay =====
+      (() => {
+        const thread = document.querySelector('[data-chatcn-thread]');
+        const titleEl = document.querySelector('[data-chatcn-title]');
+        const inputEl = document.querySelector('[data-chatcn-input]');
+        const sendBtn = document.querySelector('[data-chatcn-send]');
+        const sendIcon = document.querySelector('[data-chatcn-send-icon]');
+        const newBtn = document.querySelector('[data-chatcn-new]');
+        const modelBtn = document.querySelector('[data-chatcn-model]');
+        if (!thread || !sendBtn) return;
+
+        const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const USER_TEXT =
+          'The runs page takes about 4 seconds to load in production. Find out why and fix it.';
+        const ASSISTANT_TEXT =
+          'N+1 queries in `getRuns`. Each run was fetching its steps separately. I batched them into one query.';
+        const models = ['Claude Sonnet 5.5', 'Claude Opus 4.5', 'GPT-5.2'];
+        let modelIndex = 0;
+        let timers = [];
+        let playing = false;
+        let stopped = false;
+
+        const wait = (ms) =>
+          new Promise((resolve) => {
+            const id = setTimeout(resolve, reduceMotion ? 0 : ms);
+            timers.push(id);
+          });
+
+        const clearTimers = () => {
+          timers.forEach(clearTimeout);
+          timers = [];
+        };
+
+        const scrollThread = () => {
+          thread.scrollTop = thread.scrollHeight;
+        };
+
+        const setPlaying = (next) => {
+          playing = next;
+          sendBtn.classList.toggle('is-stop', next);
+          sendBtn.setAttribute('aria-label', next ? 'Stop' : 'Send');
+          if (sendIcon) {
+            sendIcon.className = next ? 'fa-solid fa-stop' : 'fa-solid fa-arrow-up';
+          }
+        };
+
+        const bindCollapse = (root) => {
+          root.querySelectorAll('[data-collapse]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const card = btn.closest('[data-collapse-root]');
+              if (card) card.classList.toggle('is-open');
+            });
+          });
+        };
+
+        const bindApproval = (root) => {
+          const badge = root.querySelector('[data-approval-badge]');
+          const allow = root.querySelector('[data-approve]');
+          const deny = root.querySelector('[data-deny]');
+          const finish = (label, cls) => {
+            if (badge) {
+              badge.textContent = label;
+              badge.className = `chatcn-badge ${cls}`;
+            }
+            if (allow) allow.disabled = true;
+            if (deny) deny.disabled = true;
+          };
+          allow?.addEventListener('click', () => finish('Approved', 'is-done'));
+          deny?.addEventListener('click', () => finish('Denied', 'is-denied'));
+        };
+
+        const el = (html) => {
+          const wrap = document.createElement('div');
+          wrap.innerHTML = html.trim();
+          return wrap.firstElementChild;
+        };
+
+        const userBubble = () =>
+          el(`<div class="chatcn-user">${USER_TEXT}</div>`);
+
+        const thinkingRow = () =>
+          el(`<div class="chatcn-thinking" data-thinking>
+            <span class="chatcn-thinking-dot" aria-hidden="true"></span>
+            <span>Thinking…</span>
+          </div>`);
+
+        const thoughtTool = () =>
+          el(`<div class="chatcn-tool" data-collapse-root>
+            <button type="button" class="chatcn-tool-row" data-collapse>
+              <i class="fa-regular fa-lightbulb"></i>
+              <span class="chatcn-tool-label">Thought for 1 s</span>
+              <i class="fa-solid fa-chevron-down chatcn-chevron"></i>
+            </button>
+            <div class="chatcn-tool-body">Inspect getRuns for sequential awaits that would explain a ~4s production load.</div>
+          </div>`);
+
+        const searchTool = () =>
+          el(`<div class="chatcn-tool" data-collapse-root>
+            <button type="button" class="chatcn-tool-row" data-collapse>
+              <i class="fa-solid fa-magnifying-glass"></i>
+              <span class="chatcn-tool-label">Searched <code>getRuns(</code> 3 matches in 3 files</span>
+              <span class="chatcn-tool-meta">642 ms</span>
+            </button>
+          </div>`);
+
+        const readTool = () =>
+          el(`<div class="chatcn-tool" data-collapse-root>
+            <button type="button" class="chatcn-tool-row" data-collapse>
+              <i class="fa-regular fa-file-lines"></i>
+              <span class="chatcn-tool-label">Read <code>src/lib/runs.ts</code> 8 lines</span>
+              <span class="chatcn-tool-meta">570 ms</span>
+            </button>
+          </div>`);
+
+        const assistantNode = () => el(`<div class="chatcn-assistant" data-assistant></div>`);
+
+        const editCard = () =>
+          el(`<div class="chatcn-edit is-open" data-collapse-root data-edit-card>
+            <button type="button" class="chatcn-edit-head" data-collapse>
+              <i class="fa-regular fa-hand"></i>
+              <span>Edit <code>src/lib/runs.ts</code> +3 -2</span>
+              <span class="chatcn-badge" data-approval-badge>Needs approval</span>
+              <i class="fa-solid fa-chevron-down chatcn-chevron"></i>
+            </button>
+            <div class="chatcn-diff" aria-label="Proposed diff">
+              <div class="chatcn-diff-line is-ctx"><span class="ln">11</span><span>export async function getRuns(projectId: string) {</span></div>
+              <div class="chatcn-diff-line is-del"><span class="ln">12</span><span>-  const runs = await db.runs.findMany({ where: { projectId } })</span></div>
+              <div class="chatcn-diff-line is-del"><span class="ln">13</span><span>-  return Promise.all(runs.map(async (run) =&gt; ({</span></div>
+              <div class="chatcn-diff-line is-add"><span class="ln">12</span><span>+  const runs = await db.runs.findMany({</span></div>
+              <div class="chatcn-diff-line is-add"><span class="ln">13</span><span>+    where: { projectId },</span></div>
+              <div class="chatcn-diff-line is-add"><span class="ln">14</span><span>+    include: { steps: true },</span></div>
+              <div class="chatcn-diff-line is-ctx"><span class="ln">15</span><span>  })</span></div>
+            </div>
+            <div class="chatcn-actions">
+              <button type="button" class="is-primary" data-approve>Allow</button>
+              <button type="button" data-deny>Deny</button>
+            </div>
+          </div>`);
+
+        const typeText = async (node, text) => {
+          node.textContent = '';
+          const caret = document.createElement('span');
+          caret.className = 'chatcn-caret';
+          caret.setAttribute('aria-hidden', 'true');
+          if (!reduceMotion) node.appendChild(caret);
+
+          if (reduceMotion) {
+            node.textContent = text;
+            return;
+          }
+
+          for (let i = 0; i < text.length; i += 1) {
+            if (stopped) break;
+            const ch = text[i];
+            caret.remove();
+            node.textContent += ch;
+            node.appendChild(caret);
+            scrollThread();
+            await wait(ch === ' ' ? 12 : 22);
+          }
+          caret.remove();
+        };
+
+        const stopDemo = () => {
+          stopped = true;
+          clearTimers();
+          setPlaying(false);
+          const caret = thread.querySelector('.chatcn-caret');
+          caret?.remove();
+          thread.querySelector('[data-thinking]')?.remove();
+        };
+
+        const renderFinal = () => {
+          thread.innerHTML = '';
+          thread.append(
+            userBubble(),
+            thoughtTool(),
+            searchTool(),
+            readTool(),
+            (() => {
+              const n = assistantNode();
+              n.textContent = ASSISTANT_TEXT;
+              return n;
+            })(),
+            editCard()
+          );
+          bindCollapse(thread);
+          bindApproval(thread);
+          scrollThread();
+          setPlaying(false);
+        };
+
+        const playDemo = async () => {
+          stopDemo();
+          stopped = false;
+          setPlaying(true);
+          thread.innerHTML = '';
+          if (titleEl) titleEl.textContent = 'Fix the slow runs page';
+          if (inputEl) inputEl.value = '';
+
+          if (reduceMotion) {
+            renderFinal();
+            return;
+          }
+
+          const user = userBubble();
+          thread.appendChild(user);
+          scrollThread();
+          await wait(280);
+          if (stopped) return;
+
+          const thinking = thinkingRow();
+          thread.appendChild(thinking);
+          scrollThread();
+          await wait(700);
+          if (stopped) return;
+          thinking.remove();
+
+          const thought = thoughtTool();
+          thread.appendChild(thought);
+          bindCollapse(thought);
+          scrollThread();
+          await wait(420);
+          if (stopped) return;
+
+          const search = searchTool();
+          thread.appendChild(search);
+          scrollThread();
+          await wait(380);
+          if (stopped) return;
+
+          const read = readTool();
+          thread.appendChild(read);
+          scrollThread();
+          await wait(360);
+          if (stopped) return;
+
+          const assistant = assistantNode();
+          thread.appendChild(assistant);
+          await typeText(assistant, ASSISTANT_TEXT);
+          if (stopped) return;
+
+          const edit = editCard();
+          thread.appendChild(edit);
+          bindCollapse(edit);
+          bindApproval(edit);
+          scrollThread();
+          setPlaying(false);
+        };
+
+        sendBtn.addEventListener('click', () => {
+          if (playing) stopDemo();
+          else playDemo();
+        });
+
+        newBtn?.addEventListener('click', () => playDemo());
+
+        inputEl?.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
+            e.preventDefault();
+            if (playing) stopDemo();
+            else playDemo();
+          }
+          if (e.key === 'Escape' && playing) stopDemo();
+        });
+
+        document.querySelectorAll('[data-effort]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            document.querySelectorAll('[data-effort]').forEach((b) => b.classList.remove('is-active'));
+            btn.classList.add('is-active');
+          });
+        });
+
+        modelBtn?.addEventListener('click', () => {
+          modelIndex = (modelIndex + 1) % models.length;
+          modelBtn.innerHTML = `${models[modelIndex]} <i class="fa-solid fa-chevron-down text-[10px]"></i>`;
+        });
+
+        playDemo();
+      })();
     </script>
   </body>
 </html>

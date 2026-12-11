@@ -578,19 +578,19 @@ min-width: auto;
 
 ### 真实对照：对话调试壳
 
-外壳是模板 A（`h-screen` + `flex-1 min-h-0`），`main` 里再包一层 `h-full` 的 flex 列，属于模板 B。侧栏、配置、聊天是三个独立滚动点。切「知识」Tab，长列表应在左栏内滚动，整页不滚。
+外壳是模板 A（`h-screen` + `flex-1 min-h-0`），`main` 里再包一层 `h-full` 的 flex 列，属于模板 B。全屏打开时可看到侧栏、配置、聊天三个独立滚动点；文章内嵌用 `?embed=1` 隐藏配置卡片，只保留 chatcn 风格聊天面（含模拟流式打字），方便观察高度链。
 
 <div class="flx-demo" style="padding: 0; overflow: hidden">
   <iframe
-    src="/works/chat-layout.html"
+    src="/works/chat-layout.html?embed=1"
     title="对话调试全高布局"
     loading="lazy"
     style="width: 100%; height: 600px; border: 0; display: block"
   ></iframe>
 </div>
 <p class="flx-demo-note">
-  正文栏较窄时，配置区 <code>min-w-[320px]</code> 会把聊天栏压窄，这是行向 <code>min-width</code> 的真实表现。
-  <a href="/works/chat-layout.html" target="_blank" rel="noopener">全屏打开 →</a>
+  内嵌预览隐藏了配置面板与侧栏；消息区会自动回放打字机效果，滚轮应落在线程内，整页不滚。点 Send 可重播。
+  <a href="/works/chat-layout.html" target="_blank" rel="noopener">全屏打开完整版 →</a>
 </p>
 
 判断流程：
